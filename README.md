@@ -8,7 +8,7 @@ Built at the Personal Agents Hackathon, Frontier Tower SF, Dec 13 2026.
 | Criterion | Where to see it |
 |---|---|
 | Real chore, end to end, live, no help (30%) | Text the agent a birthday message, then it asks → shows 3 cards → you tap → Notte checkout → receipt, all live in Telegram plus `/terminal`. No recorded steps, no human in the loop besides picking the gift. |
-| Self-improvement and evaluation (25%) | Before/after evals with public and held-out splits reported separately (parsing, grounding, gift search), plus a new bench task. Bench runs on the 14 public + 6 held-out tasks are reported separately in `bench/README.md` when done. |
+| Self-improvement and evaluation (25%) | Store memory: the agent learns from its own runs which shops to skip (in the trace). Before/after evals with public and held-out splits reported separately (parsing, grounding, gift search), plus a new bench task. Bench runs on the 14 public + 6 held-out tasks are reported separately in `bench/README.md` when done. |
 | Trust and spending limits (20%) | Hard cap of $75 in code, checked 3 times per purchase; every check is a `guard.check_price` span in the trace with price, target, cap and verdict; over-cap purchases are held before the card is typed; Pay is never pressed. |
 | Stack in ONE replayable run (15%) | Each purchase is one traceroot trace, `never_forget.run`, tagged `runtime=smol machine hack-agent`, with a `notte.session` span carrying the Notte session id (the browser recording replays in Notte) and the guard spans in the same trace. The trace's git ref ties it to the exact code. |
 | Taste and fun (10%) | It never lets you forget a birthday, and the gift comes from things your friend actually said. Minimal live pages: terminal, browser tiles, rules. |
@@ -53,6 +53,8 @@ Our own before/after evals, fixed cases, public and held-out reported separately
 | Evidence grounding (verbatim, friend's own words, giftable) | 4 friends | 55% | **65%** |
 
 What changed (parsing): v1 saw only the message text; failures were classed (no chat context, upcoming birthdays firing, too-late firing, missed languages and emoji-only greetings, sarcasm, unresolved dates, non-canonical names) and each class got a fix: chat context in the prompt, code (not the model) decides days late and the trigger window, multilingual and short-form cues, a dated calendar, and name canonicalisation. Details and remaining failures: `evals/README.md`.
+
+**Learns from its own runs (store memory, `agent/nf/store_memory.py`):** after every search and checkout it records per shop whether the site was dead, blocked it, failed at checkout, or worked. The next search skips shops that keep failing (dead once, or 2 failures with no success since; lessons expire after 7 days), so time goes to products that can actually be bought. Every lesson and skip is a traceroot span (`store_memory.learn`, `store_memory.skip`). If fewer than 3 good gifts survive, it searches once more, and the second search already skips the shops that just failed.
 
 **Gift search before/after** (`evals/gift_search/`, blind A/B with Claude as judge since the new pipeline uses GPT to rank): before = fixed gift categories and curated stores; after = profile + web search + store check + judge. Same saved chats, 4 friends, judge sees the two sets of 3 blind and shuffled (`evals/gift_search/results/gift_search.json`):
 

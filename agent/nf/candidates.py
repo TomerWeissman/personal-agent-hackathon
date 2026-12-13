@@ -161,6 +161,25 @@ def _rehearse(opt: Option, budget: Budget, emit) -> dict:
 
 
 def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None, notes: list[str] | None = None) -> list[Option]:
+    """Fast gift search; if fewer than 3 gifts survive (web search often returns dead shops), search once more
+    (the store memory now skips the shops that just failed) and add the new, different gifts."""
+    out = _find_once(friend, evidence, budget, emit, step, notes)
+    if len(out) < 3 and os.environ.get("NF_SEARCH_RETRY", "1") == "1":
+        emit("log", msg=f"only {len(out)} good gift(s) so far; searching once more")
+        try:
+            more = _find_once(friend, evidence, budget, emit, step, notes)
+        except Exception as ex:
+            emit("log", level="warn", msg=f"second search failed ({type(ex).__name__})")
+            more = []
+        for o in more:
+            if len(out) >= 3:
+                break
+            if all(o.url != x.url and not _alike(o.title, x.title) for x in out):
+                out.append(o)
+    return out
+
+
+def _find_once(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None, notes: list[str] | None = None) -> list[Option]:
     from nf import ideas as ideas_mod
     step = step or (lambda n, title, **k: emit("step", n=n, title=title, **k))
     evidence = [e if isinstance(e, Evidence) else Evidence.from_dict(e) for e in evidence]
@@ -189,14 +208,24 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
         directions = ideas_mod._with_web(friend, directions, budget, profile)
 
         # 3. live price + stock from each store; keep what fits the budget
-        seen, pool = set(), []
+        from nf import store_memory
+        seen, pool, skipped = set(), [], []
         for d in directions:
             for p in d.get("web") or []:
                 url = p.get("url") if isinstance(p, dict) else None
                 if not isinstance(url, str) or url in seen or any(b in url for b in BLOCKED):
                     continue
                 seen.add(url)
+                why_skip = store_memory.should_skip(url)
+                if why_skip:                          # learned from earlier runs: this shop wastes time
+                    skipped.append((store_memory.host(url), why_skip))
+                    continue
                 pool.append((d, p))
+        if skipped:
+            with tracing.span("store_memory.skip", n=len(skipped)) as sp:
+                sp.output([{"shop": h, "why": w} for h, w in skipped])
+            emit("log", msg=f"store memory: skipped {len(skipped)} shop(s) that failed in past runs "
+                            f"({', '.join(sorted({h for h, _ in skipped}))[:120]})")
         with ThreadPoolExecutor(max_workers=3) as ex:
             live = list(ex.map(lambda dp: _product_json(dp[1]["url"]), pool))
         cands = []
@@ -232,6 +261,10 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
         from nf.checkout import quick_check
         with ThreadPoolExecutor(max_workers=int(os.environ.get("NF_CHECK_PARALLEL", "10"))) as ex:
             checks = list(ex.map(lambda o: quick_check(o.url), cands))
+        try:                                          # remember which shops worked / were dead / blocked us
+            store_memory.learn_many([(o.url, bool(q.get("ok")), str(q.get("reason") or "")) for o, q in zip(cands, checks)])
+        except Exception:
+            pass
         ok = []
         for o, q in zip(cands, checks):
             label = f"{o.store} · {o.title[:32]}"

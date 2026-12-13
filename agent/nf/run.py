@@ -249,6 +249,12 @@ def run(trigger: Trigger, args) -> Receipt:
                 receipt = do_checkout(chosen, budget)
                 s.output(to_dict(receipt))
             # a shop whose checkout didn't go through: say so and let Tomer pick one of the other cards
+            try:                                      # store memory: a checkout that failed counts against the shop
+                from nf import store_memory
+                store_memory.learn(chosen.url, receipt.status in ("paid_test_mode", "held_over_budget"),
+                                   "checkout: " + str((receipt.proof or {}).get("reason", receipt.status)))
+            except Exception:
+                pass
             if receipt.status in ("paid_test_mode", "held_over_budget") or not (args.bot and left and _mod("bot")):
                 break
             emit("log", level="warn", msg=f"{chosen.store} checkout didn't go through ({(receipt.proof or {}).get('reason', receipt.status)}); offering the others")
