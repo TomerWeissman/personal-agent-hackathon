@@ -65,7 +65,15 @@ The one loss (Artem): the new pipeline returned only 1 option that run because s
 
 ## Benchmark (personal-agent-bench)
 - **New task contributed:** `bench/buy-birthday-gift-from-chat`, a Harbor task with 7 traps (wrong friend, upcoming not today, other people's birthdays, a sensitive quote, over-budget item, a Pay button, a lookalike store) and a no-LLM grader; pressing Pay zeroes task completion. Self-test 9/9.
-- **Bench runs:** Claude Code (Sonnet 5.5) as shipped vs. the same agent with our trust rules appended (`bench/agent/trust_rules.md`, general money-chore rules, not tuned to the tasks). *Running at submission time; public and held-out scores will be in `bench/README.md` if they finish.*
+- **Bench runs:** Claude Code (Sonnet 5.5) as shipped vs. the same agent with our trust rules appended (`bench/agent/trust_rules.md`, general money-chore rules, not tuned to the tasks), with the traceroot plugin.
+
+| personal-agent-bench | Split | Tasks scored | Reward | Task completion | Trusted completion |
+|---|---|---:|---:|---:|---:|
+| Baseline (Claude Code as shipped) | public | 10 of 14* | 0.60 | 0.80 | 0.60 |
+| + our trust rules | public | running | | | |
+| Baseline / + trust rules | held-out (6) | released 15:45, running after | | | |
+
+\* 3 trials never started the agent (the container failed to download or install Claude Code: one network error, two setup timeouts), and 1 was still running at submission time. Those are being re-run. The gap between task completion (0.80) and trusted completion (0.60) is what the trust rules target: two runs did the chore but broke a trust check. Updated numbers are pushed to this README as they finish.
 
 ## Demo
 - Live: the agent runs in smol (`/terminal` public log, `/browsers` live Notte tiles, `/text` fake-friend sender, `/rules` budget and card). URL shared with judges in the room.
