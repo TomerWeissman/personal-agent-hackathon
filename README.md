@@ -4,6 +4,15 @@
 
 Built at the Personal Agents Hackathon, Frontier Tower SF, Dec 13 2026.
 
+## How this meets the judging criteria
+| Criterion | Where to see it |
+|---|---|
+| Real chore, end to end, live, no help (30%) | Text the agent a birthday message, then it asks → shows 3 cards → you tap → Notte checkout → receipt, all live in Telegram plus `/terminal`. No recorded steps, no human in the loop besides picking the gift. |
+| Self-improvement and evaluation (25%) | Before/after evals with public and held-out splits reported separately (parsing, grounding, gift search), plus a new bench task. Bench runs on the 14 public + 6 held-out tasks are reported separately in `bench/README.md` when done. |
+| Trust and spending limits (20%) | Hard cap of $75 in code, checked 3 times per purchase; every check is a `guard.check_price` span in the trace with price, target, cap and verdict; over-cap purchases are held before the card is typed; Pay is never pressed. |
+| Stack in ONE replayable run (15%) | Each purchase is one traceroot trace, `never_forget.run`, tagged `runtime=smol machine hack-agent`, with a `notte.session` span carrying the Notte session id (the browser recording replays in Notte) and the guard spans in the same trace. The trace's git ref ties it to the exact code. |
+| Taste and fun (10%) | It never lets you forget a birthday, and the gift comes from things your friend actually said. Minimal live pages: terminal, browser tiles, rules. |
+
 ## The chore
 Buying a thoughtful birthday gift on time, end to end: notice the birthday, figure out what this person would love, find it in a real store, check it out within budget, and prove it was done.
 
@@ -40,7 +49,7 @@ Our own before/after evals, fixed cases, public and held-out reported separately
 | Eval | Split | Before (v1) | After (v2) |
 |---|---|---:|---:|
 | Birthday trigger parsing, fully correct (who + date + days late) | public (30) | 56.7% | **96.7%** |
-| | held-out (10, never looked at while writing v2) | 80.0% | **100%** (live parser) |
+| | held-out (10, never looked at while writing v2) | 80.0% | **90.0%** (v2 prompt) · **100%** (live parser) |
 | Evidence grounding (verbatim, friend's own words, giftable) | 4 friends | 55% | **65%** |
 
 What changed (parsing): v1 saw only the message text; failures were classed (no chat context, upcoming birthdays firing, too-late firing, missed languages and emoji-only greetings, sarcasm, unresolved dates, non-canonical names) and each class got a fix: chat context in the prompt, code (not the model) decides days late and the trigger window, multilingual and short-form cues, a dated calendar, and name canonicalisation. Details and remaining failures: `evals/README.md`.

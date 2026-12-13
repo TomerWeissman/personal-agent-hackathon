@@ -136,7 +136,11 @@ def send_receipt(receipt: Receipt, args):
 # ---------- run ----------
 
 def run(trigger: Trigger, args) -> Receipt:
-    with tracing.run(friend=trigger.friend_name, source=trigger.source, days_late=trigger.days_late) as root:
+    import socket
+    host = socket.gethostname()
+    runtime = os.environ.get("NF_RUNTIME") or ("smol machine hack-agent" if host.startswith("machine-") else host)
+    with tracing.run(friend=trigger.friend_name, source=trigger.source, days_late=trigger.days_late,
+                     runtime=runtime, browser="Notte cloud") as root:
         step(1, "Trigger", friend=trigger.friend_name, text=trigger.text, days_late=trigger.days_late, source=trigger.source)
 
         with tracing.span("budget", days_late=trigger.days_late) as s:

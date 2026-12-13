@@ -288,6 +288,8 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
         # 2. Notte browser + engine pre-stage (address filled, totals read, card boxes found, nothing typed)
         await browser.start()
         option.notte_session_id = browser.session_id
+        with _span("notte.session", session_id=browser.session_id, purpose="checkout"):
+            pass
         emit("browser", session_id=browser.session_id, viewer_url=browser.viewer_url, purpose="checkout")
         staged = await engine._prestage(order)
         if staged is None:
