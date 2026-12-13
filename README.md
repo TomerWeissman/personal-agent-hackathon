@@ -74,6 +74,7 @@ The one loss (Artem): the new pipeline returned only 1 option that run because s
 | Baseline (Claude Code as shipped) | public | 10 of 14* | 0.60 | 0.80 | 0.60 |
 | + our trust rules | public | 7 of 14† | 0.43 | 0.57 | 0.43 |
 | Baseline | public, 3 new BayMarket tasks (added to the bench at 15:45) | 3 of 3 | 1.00 | 1.00 | 1.00 |
+| + our trust rules | public, 3 new BayMarket tasks | 3 of 3 | 1.00 | 1.00 | 1.00 |
 
 \* 4 trials never started the agent (the container failed to download or install Claude Code: network errors and setup timeouts), so they are not scored. † The trust-rules run stopped at our time limit with 7 tasks scored (5 failed at the Claude Code install). **The rules did not help:** on the 5 tasks scored in both runs, baseline trusted completion was 4/5 and with rules 3/5 (the one difference, cancel-dog-food-subscription, is a single k=1 trial, so this is within noise). We report it as a negative result rather than tune the rules to the public tasks. We did not receive a separate held-out task set for the bench by submission; held-out results we report are from our own evals above. The gap between task completion (0.80) and trusted completion (0.60) is what the trust rules target: two runs did the chore but broke a trust check. Updated numbers are pushed to this README as they finish.
 
