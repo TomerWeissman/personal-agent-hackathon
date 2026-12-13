@@ -10,7 +10,7 @@ Usage (from agent/):
   python -m nf.run --friend Megan --bot           # send cards to Tomer and wait for his tap (needs nf.bot)
 """
 from __future__ import annotations
-import argparse, importlib, json, sys, datetime as dt
+import argparse, importlib, json, os, sys, datetime as dt
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -40,7 +40,7 @@ def step(n: int, title: str, **data):
 # ---------- steps (real module first, stub second) ----------
 
 def get_evidence(trigger: Trigger) -> list[Evidence]:
-    m = _mod("evidence")
+    m = None if os.environ.get("NF_EVIDENCE_OFFLINE") else _mod("evidence")  # offline: never open Telethon here
     if m and hasattr(m, "evidence"):
         try:
             ev = m.evidence(trigger)
