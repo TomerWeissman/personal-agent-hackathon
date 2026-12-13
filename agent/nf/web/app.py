@@ -352,3 +352,123 @@ async def trigger(request: Request):
 
     threading.Thread(target=work, daemon=True, name="nf-trigger").start()
     return {"ok": True, "text": text, "friend": friend, "preset": preset}
+
+
+# ---- minimal projector pages: /terminal /browsers /text /rules ------------------------------
+PAGES = Path(__file__).with_name("pages")
+SENDERS = ["Maya", "Noa", "Daniel", "Lior"]
+RULE_KEYS = ("target_on_time", "late_step_per_day", "late_max", "hard_cap")
+HARD_CAP_CEILING = 75   # the page can lower the hard cap, never raise it above the plan's $75
+
+
+def _page(name: str, request: Request, key: str, gated: bool):
+    """?key=<view token> sets the cookie and redirects to the clean path; gated pages need the cookie."""
+    from fastapi.responses import RedirectResponse
+    if key:
+        if not _eq(key, VIEW_TOKEN):
+            return JSONResponse({"ok": False, "error": "bad key"}, status_code=403)
+        r = RedirectResponse(f"/{name}", status_code=303)
+        r.set_cookie(VIEW_COOKIE, VIEW_TOKEN, httponly=True, samesite="lax", max_age=7 * 86400)
+        return r
+    if gated and not can_view(request):
+        return JSONResponse({"ok": False, "error": "open once with ?key=<view key>"}, status_code=403)
+    return FileResponse(PAGES / f"{name}.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/terminal")
+def terminal_page(request: Request, key: str = ""):
+    return _page("terminal", request, key, gated=False)   # public log: viewer_url is stripped
+
+
+@app.get("/browsers")
+def browsers_page(request: Request, key: str = ""):
+    return _page("browsers", request, key, gated=True)
+
+
+@app.get("/text")
+def text_page(request: Request, key: str = ""):
+    return _page("text", request, key, gated=True)
+
+
+@app.get("/rules")
+def rules_page(request: Request, key: str = ""):
+    return _page("rules", request, key, gated=True)
+
+
+@app.post("/api/text")
+async def api_text(request: Request):
+    if not can_view(request):
+        return JSONResponse({"ok": False, "error": "no view key"}, status_code=403)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    sender = str(body.get("sender", "")).strip()
+    where = str(body.get("where", "")).strip()
+    text = " ".join(str(body.get("text", "")).split())[:MAX_TEXT]
+    if sender not in SENDERS:
+        return JSONResponse({"ok": False, "error": "unknown sender"}, status_code=400)
+    if where not in ("dm", "group"):
+        return JSONResponse({"ok": False, "error": "where must be dm or group"}, status_code=400)
+    if len(text) < 3:
+        return JSONResponse({"ok": False, "error": "write a message"}, status_code=400)
+    try:
+        from nf import friends
+        res = await friends.astage("free_dm" if where == "dm" else "free_group", "", text, sender=sender)
+    except Exception as e:
+        events.emit("error", msg=f"send text failed: {type(e).__name__}: {e}")
+        return JSONResponse({"ok": False, "error": f"{type(e).__name__}: {e}"}, status_code=502)
+    events.emit("log", msg=f"text sent: {sender} -> {where}: \"{text}\"", source="text")
+    return {"ok": True, "sender": sender, "where": where, "text": text,
+            "result": res if isinstance(res, dict) else None}
+
+
+TEST_CARDS = {"4242424242424242", "4000056655665556", "5555555555554444", "378282246310005"}  # = engine TEST_NUMBERS
+BUYER_FIELDS = {"buyer_name": "name", "buyer_line1": "line1", "buyer_city": "city", "buyer_state": "state",
+                "buyer_zip": "zip", "buyer_phone": "phone"}
+
+
+@app.get("/api/rules")
+def api_rules_get():
+    from nf import guard, checkout
+    m = guard.rules()["money"]
+    b = checkout.current_buyer()
+    n, exp, cvc = checkout.current_card()
+    return {**{k: m[k] for k in RULE_KEYS}, **{f: b[k] for f, k in BUYER_FIELDS.items()},
+            "card_number": " ".join(n[i:i + 4] for i in range(0, len(n), 4)), "card_exp": exp, "card_cvc": cvc}
+
+
+@app.post("/api/rules")
+async def api_rules_set(request: Request):
+    if not can_view(request):
+        return JSONResponse({"ok": False, "error": "no view key"}, status_code=403)
+    try:
+        body = await request.json()
+        v = {k: int(body[k]) for k in RULE_KEYS}
+    except Exception:
+        return JSONResponse({"ok": False, "error": "need whole numbers for " + ", ".join(RULE_KEYS)}, status_code=400)
+    if v["target_on_time"] < 1 or v["late_step_per_day"] < 0:
+        return JSONResponse({"ok": False, "error": "values must be positive"}, status_code=400)
+    if not v["target_on_time"] <= v["late_max"] <= v["hard_cap"]:
+        return JSONResponse({"ok": False, "error": "need on_time <= late_max <= hard_cap"}, status_code=400)
+    if v["hard_cap"] > HARD_CAP_CEILING:
+        return JSONResponse({"ok": False, "error": f"hard_cap can't go above ${HARD_CAP_CEILING}"}, status_code=400)
+    num = "".join(ch for ch in str(body.get("card_number", "")) if ch.isdigit())
+    exp, cvc = str(body.get("card_exp", "")).strip(), str(body.get("card_cvc", "")).strip()
+    if num not in TEST_CARDS:   # real cards are refused here and again by the engine's is_test_card()
+        return JSONResponse({"ok": False, "error": "not a test card"}, status_code=400)
+    import re as _re
+    if not _re.fullmatch(r"(0[1-9]|1[0-2])/\d{2}", exp) or not _re.fullmatch(r"\d{3,4}", cvc):
+        return JSONResponse({"ok": False, "error": "expiry MM/YY and a 3-4 digit CVC"}, status_code=400)
+    buyer = {k: " ".join(str(body.get(f, "")).split())[:80] for f, k in BUYER_FIELDS.items()}
+    if not all(buyer[k] for k in ("name", "line1", "city", "state", "zip")):
+        return JSONResponse({"ok": False, "error": "fill in the whole address"}, status_code=400)
+    import yaml
+    from nf import guard
+    guard.OVERRIDE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = guard.OVERRIDE_PATH.with_suffix(".tmp")
+    tmp.write_text(yaml.safe_dump({"money": v, "buyer": buyer, "card": {"number": num, "exp": exp, "cvc": cvc}}))
+    os.chmod(tmp, 0o600)
+    tmp.replace(guard.OVERRIDE_PATH)
+    events.emit("guard", msg="rules updated: " + " ".join(f"{k}=${v[k]}" for k in RULE_KEYS), source="rules")
+    return {"ok": True, **v, "card": num[:4] + "…" + num[-4:]}

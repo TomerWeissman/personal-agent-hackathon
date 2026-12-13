@@ -110,7 +110,7 @@ async def wait_for_reply(tag: str | None, offset: int, timeout: float = 900, bot
                 if q.from_user.id != chat: continue
                 parts = (q.data or "").split(":")
                 if tag and len(parts) == 3 and parts[0] == "buy" and parts[1] == tag:
-                    try: await q.answer("Buying it (test mode) 🛒")
+                    try: await q.answer("Buying it 🛒")
                     except Exception: pass
                     try: await q.edit_message_reply_markup(InlineKeyboardMarkup(
                             [[InlineKeyboardButton("✅ Chosen", callback_data="noop")]]))
@@ -132,8 +132,7 @@ async def a_send_options_and_wait(options: list[Option], timeout: float = 900, h
         kind, val = await wait_for_reply(tag, offset, timeout, bot)
         if kind == "buy":
             o = options[val]
-            await bot.send_message(tomer_chat_id(), f"🛒 Got it: <b>{_e(o.title)}</b>. Checking out with the test card "
-                                   f"(never pressing Pay)…", parse_mode=ParseMode.HTML)
+            await bot.send_message(tomer_chat_id(), f"🛒 Got it: <b>{_e(o.title)}</b>. Checking out…", parse_mode=ParseMode.HTML)
             return o
         await bot.send_message(tomer_chat_id(), f"🔎 Okay, searching for: <i>{_e(val)}</i> (same budget and cap).",
                                parse_mode=ParseMode.HTML)
@@ -147,9 +146,9 @@ def send_options_and_wait(options: list[Option], timeout: float = 900, header: s
 def receipt_text(r: Receipt) -> str:
     o = r.option
     if r.status == "paid_test_mode":
-        head = "✅ <b>Paid (test mode)</b>"
+        head = "✅ <b>Paid</b>"
     elif r.status == "held_over_budget":
-        head = "✋ <b>Held: over budget</b>. The card was never entered."
+        head = "✋ <b>Held: over budget</b>. Nothing was bought."
     else:
         head = f"⏭️ <b>Skipped</b> ({_e(r.status)})"
     lines = [head, f"<b>{_e(o.title)}</b> · {_e(o.store)}",
@@ -157,8 +156,6 @@ def receipt_text(r: Receipt) -> str:
              f"<b>Total {_money(r.total, o.currency)}</b>"]
     reason = (r.proof or {}).get("reason") or (r.proof or {}).get("note")
     if reason: lines.append(_e(str(reason)[:300]))
-    if r.status == "paid_test_mode":
-        lines.append("Test card 4242… filled, stopped before Pay. No real money moved.")
     return "\n".join(lines)
 
 

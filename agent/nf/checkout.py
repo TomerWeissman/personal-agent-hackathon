@@ -68,6 +68,30 @@ DEMO_BUYER = {
 }
 JUNK_ITEMS = {"Apply", "Submit", "Scroll for more items", "Remove", "Quantity"}
 TEST_CARD = ("4242" * 4, "12/30", "123")
+BUYER_KEYS = ("name", "phone", "line1", "city", "state", "zip")
+
+
+def _saved() -> dict:
+    """Address + card saved from the /rules page (~/hack-settings/rules.yaml); defaults above otherwise."""
+    try:
+        import yaml
+        from nf.guard import OVERRIDE_PATH
+        return (yaml.safe_load(OVERRIDE_PATH.read_text()) or {}) if OVERRIDE_PATH.exists() else {}
+    except Exception:
+        return {}
+
+
+def current_buyer() -> dict:
+    b = dict(DEMO_BUYER)
+    b.update({k: str(v) for k, v in (_saved().get("buyer") or {}).items() if k in BUYER_KEYS and str(v).strip()})
+    return b
+
+
+def current_card() -> tuple:
+    c = _saved().get("card") or {}
+    if c.get("number") and c.get("exp") and c.get("cvc"):
+        return (str(c["number"]).replace(" ", ""), str(c["exp"]), str(c["cvc"]))
+    return TEST_CARD
 FORBIDDEN = re.compile(
     r"\bpay\b|\bpaypal\b|place\s+(your\s+)?order|complete\s+(purchase|order|checkout)|confirm\s+(purchase|order|and\s+pay)"
     r"|submit\s+order|buy\s+now|purchase",
@@ -166,7 +190,7 @@ def _variant_from_url(product, url: str):
 def _make_order(product, variant):
     from everything_checkout.engine.models import Buyer, Order
 
-    buyer = Buyer(**DEMO_BUYER)
+    buyer = Buyer(**current_buyer())
     if variant is None and product.variants:
         avail = [v for v in product.variants if v.available]
         variant = avail[0] if avail else None
@@ -298,7 +322,7 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
         # 4. test card into the boxes (one at a time, engine's own typing)
         page, handler = staged.page, staged.handler
         host = (urlsplit(order.product.url).hostname or "").lower()
-        source = TypedCardSource(*TEST_CARD, name=DEMO_BUYER["name"])
+        source = TypedCardSource(*current_card(), name=current_buyer()["name"])  # is_test_card() below refuses anything else
         if not source.is_test_card():
             raise PayRefused("only the test card may be typed")
         card = await source.get_card(order.item_cents, order.product.currency)
@@ -359,7 +383,7 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
             pay_button_label=pay_label,
             pay_pressed=False,
             variant=order.variant.title if order.variant else "",
-            ship_to=f"{DEMO_BUYER['name']}, {DEMO_BUYER['line1']}, {DEMO_BUYER['city']} {DEMO_BUYER['state']} {DEMO_BUYER['zip']}",
+            ship_to=(lambda b: f"{b['name']}, {b['line1']}, {b['city']} {b['state']} {b['zip']}")(current_buyer()),
             screenshot=shot,
             notte_session_id=browser.session_id,
             method=staged.tier,

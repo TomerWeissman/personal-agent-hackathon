@@ -3,65 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Never Forget · terminal</title>
+<title>nf · terminal</title>
 <style>
-  body { margin: 0; background: #0b0d10; color: #d7dae0; font: 18px/1.55 ui-monospace, "JetBrains Mono", Menlo, monospace; }
-  #log { padding: 20px 24px; white-space: pre-wrap; word-break: break-word; }
-  .t { color: #5c6370; }
-  .ok { color: #7ee787; } .no { color: #ff7b72; } .rule { color: #f2cc60; }
-  .q { color: #a5d6ff; } .done { color: #7ee787; font-weight: 700; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0a0a; color: #c8c8c8; font: 13px/1.4 ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-variant-ligatures: none; -webkit-font-smoothing: antialiased; }
+  .bar { position: sticky; top: 0; display: flex; gap: 16px; padding: 6px 12px; border-bottom: 1px solid #262626; background: #111; color: #8a8a8a; font-size: 12px; }
+  .bar b { color: #e6e6e6; font-weight: 500; }
+  #log { padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #log > div { padding-left: 17ch; text-indent: -17ch; }
+  .t { color: #555; } .lv { color: #8a8a8a; }
+  .ok { color: #4ec96b; } .err { color: #f05252; } .warn { color: #e0b341; } .q { color: #7aa7d9; }
+  .done { color: #4ec96b; }
 </style>
 </head>
 <body>
+<div class="bar"><b>nf / agent.log</b><span>host=smol:hack-agent</span><span>trace=traceroot</span><span id="conn" class="ok">● streaming</span></div>
 <div id="log"></div>
 <script>
-// One line per agent event. Served by the agent: live from /events. Opened as a file: sample run.
-const log = document.getElementById('log');
-const money = v => '$' + Number(v || 0).toFixed(2);
-function line(ev) {
-  const k = ev.kind;
-  if (k === 'step' && ev.n) return [`— ${ev.n}. ${ev.title}${ev.friend ? ' · ' + ev.friend : ''}`];
-  if (k === 'trigger') return [`trigger  "${ev.text}"`, 'q'];
-  if (k === 'guard' && ev.allowed === undefined) return [`rules    ${ev.msg}`, 'rule'];
-  if (k === 'guard') return [`${ev.allowed ? '✓' : '✕'} guard  ${ev.what || 'price'} ${money(ev.price)} ${ev.allowed ? '≤' : '>'} ${money(ev.target)}  ${ev.reason || ''}`, ev.allowed ? 'ok' : 'no'];
-  if (k === 'evidence') return [`  “${ev.quote}”  ${ev.date}`, 'q'];
-  if (k === 'option') return [`option   ${ev.title} · ${money(ev.price)} · ${ev.store}`];
-  if (k === 'receipt') return [ev.status === 'paid_test_mode' ? `PAID (TEST MODE) · ${money(ev.total)} · Pay was not pressed` : `${String(ev.status).toUpperCase()} · ${(ev.proof || {}).reason || ''}`, ev.status === 'paid_test_mode' ? 'done' : 'no'];
-  if (k === 'error') return [`error    ${ev.msg}`, 'no'];
-  if (k === 'log' && ev.msg) return [ev.msg];
-  return null;
-}
-function add(ev) {
-  const l = line(ev); if (!l) return;
-  const d = document.createElement('div');
-  const t = new Date((ev.t || Date.now() / 1000) * 1000).toTimeString().slice(0, 8);
-  d.innerHTML = `<span class="t">${t}</span> `;
-  const s = document.createElement('span'); s.textContent = l[0]; if (l[1]) s.className = l[1];
-  d.appendChild(s); log.appendChild(d);
-  window.scrollTo(0, document.body.scrollHeight);
-}
-if (location.protocol === 'file:' || location.search.includes('demo')) {
-  [
-    { kind: 'trigger', text: "It's Megan's birthday today" },
-    { kind: 'step', n: 1, title: 'Trigger', friend: 'Megan' },
-    { kind: 'guard', msg: 'Budget $40 (0 days late), hard cap $75' },
-    { kind: 'step', n: 2, title: 'Reading the chat', friend: 'Megan' },
-    { kind: 'evidence', quote: 'I found a cool program where I could work in a ramen shop for the semester :)', date: '2026-08-18' },
-    { kind: 'evidence', quote: 'Limited laptop time and lots of hikes', date: '2026-10-23' },
-    { kind: 'step', n: 3, title: 'Gift ideas' },
-    { kind: 'step', n: 4, title: 'Searching stores' },
-    { kind: 'option', title: 'Noodle bowl', price: 18.4, store: 'MTC Kitchen' },
-    { kind: 'option', title: 'Hiker Boot socks', price: 30, store: 'Darn Tough' },
-    { kind: 'step', n: 5, title: "Waiting for Tomer's pick" },
-    { kind: 'log', msg: 'Tomer tapped: Noodle bowl' },
-    { kind: 'step', n: 6, title: 'Checkout (test card, never presses Pay)' },
-    { kind: 'guard', allowed: true, what: 'total', price: 36.86, target: 40, reason: 'card allowed' },
-    { kind: 'step', n: 7, title: 'Receipt' },
-    { kind: 'receipt', status: 'paid_test_mode', total: 36.86 }
-  ].forEach((e, i) => add({ ...e, t: Date.now() / 1000 - 60 + i * 4 }));
-} else {
-  const es = new EventSource('/events?public=1');
-  es.onmessage = m => { try { add(JSON.parse(m.data)); } catch (e) {} };
+{
+  const preview = location.protocol === 'file:' || location.search.includes('demo');
+  const log = document.getElementById('log');
+  const usd = v => '$' + Number(v || 0).toFixed(2);
+  // [level, text, class]
+  const fmt = ev => {
+    const k = ev.kind;
+    if (k === 'trigger') return ['TRIG', `"${ev.text}"`, 'q'];
+    if (k === 'step' && ev.n) return ['STEP', `${ev.n}/7 ${ev.title}${ev.friend ? ' friend=' + ev.friend : ''}`];
+    if (k === 'guard' && ev.allowed === undefined) return ['RULE', ev.msg, 'warn'];
+    if (k === 'guard') return ['GUARD', `${ev.allowed ? 'allow' : 'block'} ${ev.what || 'price'}=${usd(ev.price)} target=${usd(ev.target)} cap=${usd(ev.cap)}`, ev.allowed ? 'ok' : 'err'];
+    if (k === 'evidence') return ['CHAT', `${ev.date} "${ev.quote}"`, 'q'];
+    if (k === 'option') return ['OPT', `${usd(ev.price)} ${ev.store} · ${ev.title}`];
+    if (k === 'browser' && ev.session_id) return ['BROWSER', `${ev.closed ? 'close' : 'open'} ${ev.session_id.slice(0, 8)}${ev.query ? ' q="' + ev.query + '"' : ''}`];
+    if (k === 'receipt') return ev.status === 'paid_test_mode'
+      ? ['DONE', `paid_test_mode total=${usd(ev.total)} pay_pressed=false`, 'done']
+      : ['DONE', `${ev.status} ${(ev.proof || {}).reason || ''}`, 'err'];
+    if (k === 'error') return ['ERR', ev.msg, 'err'];
+    if (k === 'log' && ev.msg) return [ev.level === 'warn' ? 'WARN' : 'INFO', ev.msg, ev.level === 'warn' ? 'warn' : ''];
+    return null;
+  };
+  const add = ev => {
+    const l = fmt(ev); if (!l) return;
+    const d = document.createElement('div');
+    const t = document.createElement('span'); t.className = 't';
+    t.textContent = new Date((ev.t || Date.now() / 1000) * 1000).toTimeString().slice(0, 8) + ' ';
+    const lv = document.createElement('span'); lv.className = 'lv ' + (l[2] || ''); lv.textContent = l[0].padEnd(8);
+    const m = document.createElement('span'); m.className = l[2] || ''; m.textContent = l[1];
+    d.append(t, lv, m); log.appendChild(d);
+    window.scrollTo(0, document.body.scrollHeight);
+  };
+  if (preview) {
+    [
+      { kind: 'trigger', text: "It's Megan's birthday today" },
+      { kind: 'step', n: 1, title: 'trigger', friend: 'Megan' },
+      { kind: 'guard', msg: 'budget=$40 days_late=0 cap=$75' },
+      { kind: 'step', n: 2, title: 'read_chat', friend: 'Megan' },
+      { kind: 'log', msg: 'chat=Megan window=12mo msgs=1437 mode=read_only' },
+      { kind: 'evidence', quote: 'I found a cool program where I could work in a ramen shop for the semester :)', date: '2026-08-18' },
+      { kind: 'evidence', quote: 'Limited laptop time and lots of hikes', date: '2026-10-23' },
+      { kind: 'step', n: 3, title: 'ideas' },
+      { kind: 'step', n: 4, title: 'search' },
+      { kind: 'browser', session_id: '5a7abd72aa', query: 'noodle bowl' },
+      { kind: 'browser', session_id: '55576a50bb', query: 'hiking socks' },
+      { kind: 'guard', allowed: true, what: 'price', price: 18.4, target: 40, cap: 75 },
+      { kind: 'guard', allowed: false, what: 'price', price: 62, target: 40, cap: 75 },
+      { kind: 'option', title: 'Noodle bowl', price: 18.4, store: 'MTC Kitchen' },
+      { kind: 'option', title: 'Hiker Boot socks', price: 30, store: 'Darn Tough' },
+      { kind: 'step', n: 5, title: 'await_pick' },
+      { kind: 'log', msg: 'telegram: pick=1 "Noodle bowl"' },
+      { kind: 'step', n: 6, title: 'checkout' },
+      { kind: 'guard', allowed: true, what: 'total', price: 36.86, target: 40, cap: 75 },
+      { kind: 'log', msg: 'card=4242**** filled · button="Pay now $36.86" found · not pressed' },
+      { kind: 'step', n: 7, title: 'receipt' },
+      { kind: 'receipt', status: 'paid_test_mode', total: 36.86 }
+    ].forEach((e, i) => add({ ...e, t: Date.now() / 1000 - 90 + i * 4 }));
+  } else {
+    const conn = document.getElementById('conn');
+    const es = new EventSource('/events?public=1');
+    es.onopen = () => { conn.className = 'ok'; conn.textContent = '● streaming'; };
+    es.onerror = () => { conn.className = 'err'; conn.textContent = '● reconnecting'; };
+    es.onmessage = m => { try { add(JSON.parse(m.data)); } catch (e) {} };
+  }
 }
 </script>
 </body>

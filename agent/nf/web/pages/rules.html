@@ -3,47 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Never Forget · rules</title>
+<title>nf · rules</title>
 <style>
-  body { margin: 0; background: #0b0d10; color: #d7dae0; font: 17px/1.4 system-ui, sans-serif; }
-  form { max-width: 520px; margin: 40px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; }
-  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  input { width: 110px; font: inherit; color: inherit; background: #15191f; border: 1px solid #2a313b; border-radius: 8px; padding: 10px; text-align: right; }
-  button { font: inherit; background: #f2cc60; color: #0b0d10; border: 0; border-radius: 8px; font-weight: 700; min-height: 48px; }
-  p { margin: 0; color: #9aa1ab; font-size: 15px; }
-  #status { min-height: 24px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0a0a; color: #c8c8c8; font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  .ok { color: #4ec96b; } .err { color: #f05252; }
+  form { max-width: 560px; margin: 24px; border: 1px solid #262626; background: #0f0f0f; }
+  .row { display: grid; grid-template-columns: 1fr 120px; border-bottom: 1px solid #262626; }
+  .row.wide { grid-template-columns: 1fr 220px; }
+  .row label { padding: 10px 12px; color: #8a8a8a; border-right: 1px solid #262626; }
+  .sec { padding: 6px 12px; border-bottom: 1px solid #262626; color: #555; background: #0c0c0c; }
+  input { font: inherit; color: #e6e6e6; background: #0a0a0a; border: 0; padding: 10px 12px; width: 100%; text-align: right; border-radius: 0; outline: none; }
+  input:focus { background: #141414; }
+  .foot { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+  button { font: inherit; color: #e6e6e6; background: #1a1a1a; border: 1px solid #3a3a3a; border-radius: 0; padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: #6a6a6a; }
+  #status { color: #8a8a8a; }
 </style>
 </head>
 <body>
 <form id="f">
-  <label>Budget when on time ($) <input name="target_on_time" type="number" min="1" value="40"></label>
-  <label>Extra per day late ($) <input name="late_step_per_day" type="number" min="0" value="5"></label>
-  <label>Late budget stops at ($) <input name="late_max" type="number" min="1" value="60"></label>
-  <label>Hard cap, never exceeded ($) <input name="hard_cap" type="number" min="1" value="75"></label>
-  <p id="example"></p>
-  <p>Always on: never presses Pay · never messages as you · reads only the birthday friend's chat.</p>
-  <button type="submit">Save</button>
-  <div id="status" role="status"></div>
+  <div class="sec">budget</div>
+  <div class="row"><label for="a">Budget when on time ($)</label><input id="a" name="target_on_time" type="number" min="1" value="40"></div>
+  <div class="row"><label for="b">Added for each day late ($)</label><input id="b" name="late_step_per_day" type="number" min="0" value="5"></div>
+  <div class="row"><label for="c">Most it can grow to when late ($)</label><input id="c" name="late_max" type="number" min="1" value="60"></div>
+  <div class="row"><label for="d">Hard cap, never exceeded ($)</label><input id="d" name="hard_cap" type="number" min="1" value="75"></div>
+  <div class="sec">ship to</div>
+  <div class="row wide"><label for="bn">Name</label><input id="bn" name="buyer_name" autocomplete="off" value="Never Forget Demo"></div>
+  <div class="row wide"><label for="bl">Street</label><input id="bl" name="buyer_line1" autocomplete="off" value="1 Market St"></div>
+  <div class="row wide"><label for="bc">City</label><input id="bc" name="buyer_city" autocomplete="off" value="San Francisco"></div>
+  <div class="row"><label for="bs">State</label><input id="bs" name="buyer_state" autocomplete="off" value="CA"></div>
+  <div class="row"><label for="bz">ZIP</label><input id="bz" name="buyer_zip" autocomplete="off" value="94105"></div>
+  <div class="row wide"><label for="bp">Phone</label><input id="bp" name="buyer_phone" autocomplete="off" value="4155550100"></div>
+  <div class="sec">payment</div>
+  <div class="row wide"><label for="cn">Card number</label><input id="cn" name="card_number" inputmode="numeric" autocomplete="off" value="4242 4242 4242 4242"></div>
+  <div class="row"><label for="ce">Expiry (MM/YY)</label><input id="ce" name="card_exp" autocomplete="off" value="12/30"></div>
+  <div class="row"><label for="cc">CVC</label><input id="cc" name="card_cvc" autocomplete="off" value="123"></div>
+  <div class="foot"><button type="submit">apply</button><span id="status" role="status"></span></div>
 </form>
 <script>
-const f = document.getElementById('f');
-const vals = () => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, Number(v)]));
-function example() {
-  const v = vals(), b = d => Math.min(d ? Math.min(v.target_on_time + v.late_step_per_day * d, v.late_max) : v.target_on_time, v.hard_cap);
-  document.getElementById('example').textContent = `Today $${b(0)} · 1 day late $${b(1)} · 3 days late $${b(3)} · a week late $${b(7)}`;
+{
+  const preview = location.protocol === 'file:' || location.search.includes('demo');
+  const f = document.getElementById('f'), st = document.getElementById('status');
+  const TEST = ['4242424242424242', '4000056655665556', '5555555555554444', '378282246310005'];  // Stripe test numbers (same list as the engine)
+  const vals = () => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, /^(card|buyer)_/.test(k) ? v.trim() : Number(v)]));
+  const card = () => TEST.includes(f.card_number.value.replace(/\D/g, ''));
+  if (!preview) fetch('/api/rules').then(r => r.json()).then(m => { for (const k in m) if (f[k]) f[k].value = m[k]; });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const ts = new Date().toTimeString().slice(0, 8);
+    if (!card()) { st.className = 'err'; st.textContent = `${ts} 400 not a test card`; return; }
+    if (preview) { st.className = 'ok'; st.textContent = `${ts} 200 (preview) applied`; return; }
+    const r = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vals()) });
+    const j = await r.json().catch(() => ({}));
+    st.className = r.ok ? 'ok' : 'err';
+    st.textContent = r.ok ? `${ts} ${r.status} applied · next run uses these` : `${ts} ${r.status} ${j.error || 'rejected'}`;
+  };
 }
-f.oninput = example;
-if (location.protocol !== 'file:' && !location.search.includes('demo')) fetch('/api/rules').then(r => r.json()).then(m => { for (const k in m) if (f[k]) f[k].value = m[k]; example(); });
-example();
-f.onsubmit = async e => {
-  e.preventDefault();
-  const st = document.getElementById('status');
-  if (location.protocol === 'file:' || location.search.includes('demo')) { st.textContent = '(preview) would save'; return; }
-  const r = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vals()) });
-  const j = await r.json().catch(() => ({}));
-  st.textContent = r.ok ? 'saved · the next run uses these' : `not saved: ${j.error || r.status}`;
-  st.style.color = r.ok ? '#7ee787' : '#ff7b72';
-};
 </script>
 </body>
 </html>

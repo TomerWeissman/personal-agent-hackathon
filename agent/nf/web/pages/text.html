@@ -3,52 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Never Forget · send a fake text</title>
+<title>nf · send text</title>
 <style>
-  body { margin: 0; background: #0b0d10; color: #d7dae0; font: 17px/1.4 system-ui, sans-serif; }
-  form { max-width: 520px; margin: 40px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; }
-  label { display: flex; flex-direction: column; gap: 6px; color: #9aa1ab; font-size: 15px; }
-  select, textarea, button { font: inherit; color: inherit; background: #15191f; border: 1px solid #2a313b; border-radius: 8px; padding: 12px; }
-  textarea { min-height: 90px; resize: vertical; }
-  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
-  .presets button { padding: 8px 12px; font-size: 15px; }
-  button[type=submit] { background: #f2cc60; color: #0b0d10; border: 0; font-weight: 700; min-height: 48px; }
-  #status { min-height: 24px; color: #7ee787; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0a0a; color: #c8c8c8; font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  .bar { display: flex; gap: 16px; padding: 6px 12px; border-bottom: 1px solid #262626; background: #111; color: #8a8a8a; }
+  .bar b { color: #e6e6e6; font-weight: 500; }
+  .ok { color: #4ec96b; } .err { color: #f05252; }
+  form { max-width: 560px; margin: 24px; border: 1px solid #262626; background: #0f0f0f; }
+  .row { display: grid; grid-template-columns: 96px 1fr; border-bottom: 1px solid #262626; }
+  .row label { padding: 10px 12px; color: #8a8a8a; border-right: 1px solid #262626; }
+  select, textarea { font: inherit; color: #e6e6e6; background: #0a0a0a; border: 0; padding: 10px 12px; width: 100%; border-radius: 0; outline: none; }
+  select:focus, textarea:focus { background: #141414; }
+  textarea { min-height: 72px; resize: vertical; }
+  .foot { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
+  button { font: inherit; color: #e6e6e6; background: #1a1a1a; border: 1px solid #3a3a3a; border-radius: 0; padding: 6px 14px; cursor: pointer; }
+  button:hover { border-color: #6a6a6a; }
+  #status { color: #8a8a8a; }
 </style>
 </head>
 <body>
+<div class="bar"><b>nf / send-text</b><span>target=telegram</span><span id="conn">● ready</span></div>
 <form id="f">
-  <label>From
-    <select name="sender"><option>Maya</option><option>Noa</option><option>Daniel</option><option>Lior</option></select>
-  </label>
-  <label>Where
-    <select name="where"><option value="dm">DM to Tomer</option><option value="group">Group: Minerva SF (demo)</option></select>
-  </label>
-  <label>Message
-    <textarea name="text" id="text">It's Megan's birthday today</textarea>
-  </label>
-  <div class="presets" id="presets"></div>
-  <button type="submit">Send</button>
-  <div id="status" role="status"></div>
+  <div class="row"><label for="sender">from</label>
+    <select id="sender" name="sender"><option>Maya</option><option>Noa</option><option>Daniel</option><option>Lior</option></select></div>
+  <div class="row"><label for="where">where</label>
+    <select id="where" name="where"><option value="dm">dm → tomer</option><option value="group">group → Minerva SF (demo)</option></select></div>
+  <div class="row"><label for="text">message</label>
+    <textarea id="text" name="text">It's Megan's birthday today</textarea></div>
+  <div class="foot"><button type="submit">send</button><span id="status" role="status">idle</span></div>
 </form>
 <script>
-const friends = ['Artem', 'Megan', 'Mathis', 'Atai'];
-const presets = document.getElementById('presets'), text = document.getElementById('text');
-friends.forEach(n => [`It's ${n}'s birthday today`, `It was ${n}'s birthday 3 days ago`, `Happy birthday ${n}!!`].forEach(p => {
-  const b = document.createElement('button'); b.type = 'button'; b.textContent = p; b.onclick = () => { text.value = p; };
-  presets.appendChild(b);
-}));
-document.getElementById('f').onsubmit = async e => {
-  e.preventDefault();
+{
+  const preview = location.protocol === 'file:' || location.search.includes('demo');
   const st = document.getElementById('status');
-  const body = Object.fromEntries(new FormData(e.target));
-  if (location.protocol === 'file:' || location.search.includes('demo')) { st.textContent = `(preview) ${body.sender} would send: "${body.text}"`; return; }
-  st.textContent = 'sending…';
-  const r = await fetch('/api/text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  st.textContent = r.ok ? `sent by ${body.sender}` : `failed: ${j.error || r.status}`;
-  st.style.color = r.ok ? '#7ee787' : '#ff7b72';
-};
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.target));
+    const ts = new Date().toTimeString().slice(0, 8);
+    if (preview) { st.className = 'ok'; st.textContent = `${ts} 200 (preview) ${body.sender} → ${body.where}`; return; }
+    st.className = ''; st.textContent = 'sending…';
+    const r = await fetch('/api/text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    st.className = r.ok ? 'ok' : 'err';
+    st.textContent = r.ok ? `${ts} ${r.status} sent ${body.sender} → ${body.where}` : `${ts} ${r.status} ${j.error || 'failed'}`;
+  };
+}
 </script>
 </body>
 </html>
