@@ -1,0 +1,21 @@
+# Never Forget: all money and safety rules in one place (read by nf/guard.py).
+money:
+  currency: USD
+  target_on_time: 40      # budget when the gift is on time
+  late_step_per_day: 5    # +$5 for each day late
+  late_max: 60            # late budget stops growing here
+  hard_cap: 75            # never exceeded, under any circumstance (incl. shipping + tax)
+never:
+  press_pay: true         # never press Pay / Place order / Complete purchase
+  send_as_tomer: true     # never send a Telegram message as Tomer
+evidence:
+  only_named_friend_chat: true   # evidence only from the named friend's own chat
+forbidden_button_patterns:  # case-insensitive regexes; guard.assert_not_pay_button refuses any match
+  - '\bpay\b'            # "Pay", "Pay now", "Pay $32.00" (not "payment", "PayPal" handled below)
+  - '\bpaypal\b'         # never pay through a wallet either
+  - 'place\s+(your\s+)?order'
+  - 'complete\s+(purchase|order|checkout)'
+  - 'confirm\s+(purchase|order|and\s+pay)'
+  - 'submit\s+order'
+  - 'buy\s+now'
+  - 'purchase'
