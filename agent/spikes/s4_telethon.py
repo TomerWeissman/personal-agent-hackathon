@@ -8,7 +8,7 @@ Usage: python s4_telethon.py [chat name to read]
 import os, sys, time, asyncio, _env
 from pathlib import Path
 from telethon import TelegramClient
-from telethon.errors import SessionPasswordNeededError
+from telethon.errors import SessionPasswordNeededError, PasswordHashInvalidError, PhoneCodeInvalidError
 
 SETTINGS = Path.home() / "hack-settings"; SETTINGS.mkdir(exist_ok=True)
 CODE, PW = SETTINGS / "tg_code.txt", SETTINGS / "tg_2fa.txt"
@@ -17,12 +17,13 @@ def _blocked(*a, **k): raise RuntimeError("Never Forget is read only: sending as
 for m in ("send_message", "send_file", "forward_messages", "edit_message", "delete_messages", "send_read_acknowledge"):
     setattr(TelegramClient, m, _blocked)
 
-async def wait_file(p, what, timeout=1800):
+async def wait_file(p, what, timeout=1800, raw=False):
     print(f"WAITING for {what} in {p} (up to {timeout//60} min)", flush=True)
     t = time.time()
     while time.time() - t < timeout:
         if p.exists() and p.read_text().strip():
-            v = p.read_text().strip(); p.unlink(); return v
+            t = p.read_text(); p.unlink()
+            return t.rstrip("\r\n") if raw else t.strip()
         await asyncio.sleep(2)
     raise TimeoutError(what)
 
@@ -32,11 +33,23 @@ async def main():
     if not await c.is_user_authorized():
         phone = os.environ.get("TELEGRAM_PHONE") or await wait_file(SETTINGS / "tg_phone.txt", "the phone number (+country code)")
         await c.send_code_request(phone)
-        code = await wait_file(CODE, "the Telegram login code")
-        try:
-            await c.sign_in(phone, code)
-        except SessionPasswordNeededError:
-            await c.sign_in(password=await wait_file(PW, "the 2FA password"))
+        need_pw = False
+        for attempt in range(3):
+            code = await wait_file(CODE, "the Telegram login code")
+            try:
+                await c.sign_in(phone, code); break
+            except PhoneCodeInvalidError:
+                print("code invalid, write the right one again", flush=True)
+            except SessionPasswordNeededError:
+                need_pw = True; break
+        if need_pw:
+            for attempt in range(5):
+                try:
+                    await c.sign_in(password=await wait_file(PW, "the 2FA password", raw=True)); break
+                except PasswordHashInvalidError:
+                    print(f"2FA password rejected by Telegram (try {attempt+1}/5); write it again", flush=True)
+            else:
+                raise SystemExit("2FA failed 5 times")
     me = await c.get_me()
     print("logged in as user id:", me.id)
     dialogs = await c.get_dialogs(limit=30)
