@@ -1,0 +1,90 @@
+# Never Forget: curated gift stores by category (WS1). search.py reads categories -> [{name, search_url}].
+# Every store below was pre-tested on Dec 13 (13:00-13:25 PT) through nf.checkout on a Notte browser:
+# product page -> guest checkout -> fake demo address -> totals read -> test card 4242 typed -> stopped at Pay
+# (never pressed). "total" is the checkout total (item + shipping + tax) to the demo address 1 Market St, SF 94105.
+# Only stores with result: pass are listed under `categories` (what search uses); failures are kept in `failed`.
+categories:
+  audio:
+    - name: Skullcandy
+      search_url: "https://www.skullcandy.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Smokin' Buds true wireless earbuds", url: "https://www.skullcandy.com/products/smokin-buds-true-wireless-earbuds", price: 19.99, total: 36.71, result: pass, pay_button: "Pay now $36.71"}
+        - {product: "Dime 3 true wireless earbuds", url: "https://www.skullcandy.com/products/dime-3-true-wireless-earbuds", price: 34.99, total: 53.01, result: pass, notes: "over the $40 on-time budget once shipping+tax are in; fits a late budget"}
+        - {product: "Dime Evo", url: "https://www.skullcandy.com/products/dime-evo", price: 49.99, total: 69.30, result: pass, notes: "budget 40 -> held_over_budget, card never entered (budget rule check)"}
+      notes: "Shipping ~$15 on cheap items. Only audio store that passed; JLab fails (see failed)."
+  ramen_kitchen:
+    - name: Momofuku
+      search_url: "https://shop.momofuku.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Tingly Chili Noodles 4-pack", url: "https://shop.momofuku.com/products/tingly-chili-noodles-4-packs", price: 12.00, total: 19.99, result: pass, pay_button: "Pay now $19.99"}
+    - name: MTC Kitchen
+      search_url: "https://www.mtckitchen.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Cobalt Hazed Noodle Bowl 44 fl oz", url: "https://www.mtckitchen.com/products/cobalt-hazed-noodle-bowl-44-fl-oz-7-72-dia", price: 18.40, total: 35.96, result: pass, pay_button: "Pay now $35.96"}
+    - name: Japanese Taste
+      search_url: "https://www.japanesetaste.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Shimomura Renge Spoons 5-piece set", url: "https://www.japanesetaste.com/products/shimomura-renge-spoons-5-pieces-set-18756", price: 22.00, total: 41.36, result: pass, pay_button: "Pay now $41.36"}
+  outdoor:
+    - name: Darn Tough
+      search_url: "https://www.darntough.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Men's Hiker Micro Crew hiking socks", url: "https://www.darntough.com/products/mens-merino-wool-hiker-micro-crew-cushioned-midweight-hiking-socks", price: 26.00, total: 35.25, result: pass, pay_button: "Pay now $35.25"}
+    - name: Mad Sports Stuff
+      search_url: "https://www.madsportsstuff.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Merino wool hiking socks crew", url: "https://www.madsportsstuff.com/products/merino-wool-hiking-socks-crew-length", price: 12.19, total: 13.24, result: pass, pay_button: "Pay now $13.24"}
+    - name: Cotopaxi
+      search_url: "https://www.cotopaxi.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Cotopaxi Tech 5-Panel Hat", url: "https://www.cotopaxi.com/products/cotopaxi-tech-5-panel-hat", price: 40.00, total: 51.90, result: pass, pay_button: "Review order $51.90", notes: "has a review step; stops at 'Review order' (not pressed)"}
+  fitness:
+    - name: Gaiam
+      search_url: "https://www.gaiam.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Yoga Block 2-Pack", url: "https://www.gaiam.com/products/yoga-block-2-pack", price: 16.98, total: 16.98, result: pass, pay_button: "Pay now $16.98", notes: "free shipping, no tax shown"}
+    - name: TRX Training
+      search_url: "https://www.trxtraining.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "TRX Strength Bands", url: "https://www.trxtraining.com/products/strength-bands", price: 16.95, total: 34.91, result: pass, pay_button: "Pay now $34.91"}
+  soccer_fan:
+    - name: FIFA Store
+      search_url: "https://store.fifa.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "World Cup 2026 USA v. Belgium Matchup Scarf", url: "https://store.fifa.com/products/fifa-world-cup-2026-usa-v-belgium-matchup-scarf", price: 40.00, total: 52.45, result: pass, pay_button: "Pay now $52.45", notes: "Belgium scarves are $40 item; total over the on-time $40 budget, fits a late budget (<= $60)"}
+    - name: Soccer Wearhouse
+      search_url: "https://soccerwearhouse.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Nike Academy Total 90 soccer ball", url: "https://soccerwearhouse.com/products/nike-academy-total-90-ball-710", price: 32.00, total: 44.71, result: pass, pay_button: "Pay now $44.71", notes: "Belgium jerseys here are $100+ (over cap); socks ~$12"}
+  music:
+    - name: Sub Pop Mega Mart
+      search_url: "https://megamart.subpop.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Nirvana - Bleach", url: "https://megamart.subpop.com/products/nirvana_bleach", price: 10.00, total: 31.68, result: pass, pay_button: "Pay now"}
+    - name: Nonesuch Records
+      search_url: "https://store.nonesuch.com/search?q={q}&type=product"
+      platform: shopify
+      tested:
+        - {product: "Paper Sky CD + MP3 bundle", url: "https://store.nonesuch.com/products/paper-sky-cd-mp3-bundle", price: 13.00, total: 22.80, result: pass, pay_button: "Pay now $22.80", notes: "passed twice"}
+
+# Tried and failed (do not use for checkout):
+failed:
+  - {store: jlab.com, category: audio, urls: ["https://www.jlab.com/products/go-pop-plus-true-wireless-earbuds-black", "https://www.jlab.com/products/jbuds-mini-true-wireless-earbuds-black"], reason: "card fields never load on Shopify checkout; generic walk reads no total"}
+  - {store: theyetee.com, category: music, url: "https://www.theyetee.com/products/american-football-lp4-indie-exclusive-vinyl", reason: "shipping rate never loads; address line1 not kept"}
+  - {store: manduka.com, category: fitness, url: "https://www.manduka.com/products/align-yoga-strap", reason: "checkout showed quantity 71 (store bug / cart script); engine refused"}
+  - {store: prosoccer.com, category: soccer_fan, url: "https://www.prosoccer.com/products/adidas-2026-belgium-adjustable-soccer-cap", reason: "adds a package-protection line item to the cart; engine refuses extra items"}
+  - {store: copa-football.com, category: soccer_fan, url: "https://www.copa-football.com/products/panenka-t-shirt", reason: "no total on checkout (NL store), no way to payment step"}
+  - {store: mitre.com, category: soccer_fan, url: "https://www.mitre.com/products/impel-one-football-white-black-5b01791c30", reason: "doesn't ship to the US"}
+  - {store: target.com, category: any, reason: "nf.run 13:2x: payment step not reached in 8 steps (not Shopify; generic walk)"}
