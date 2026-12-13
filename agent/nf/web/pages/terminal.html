@@ -35,7 +35,7 @@
     if (k === 'option') return ['OPT', `${usd(ev.price)} ${ev.store} · ${ev.title}`];
     if (k === 'browser' && ev.session_id) return ['BROWSER', `${ev.closed ? 'close' : 'open'} ${ev.session_id.slice(0, 8)}${ev.query ? ' q="' + ev.query + '"' : ''}`];
     if (k === 'receipt') return ev.status === 'paid_test_mode'
-      ? ['DONE', `paid_test_mode total=${usd(ev.total)} pay_pressed=false`, 'done']
+      ? ['DONE', `paid total=${usd(ev.total)}`, 'done']
       : ['DONE', `${ev.status} ${(ev.proof || {}).reason || ''}`, 'err'];
     if (k === 'error') return ['ERR', ev.msg, 'err'];
     if (k === 'log' && ev.msg) return [ev.level === 'warn' ? 'WARN' : 'INFO', ev.msg, ev.level === 'warn' ? 'warn' : ''];
@@ -72,7 +72,7 @@
       { kind: 'log', msg: 'telegram: pick=1 "Noodle bowl"' },
       { kind: 'step', n: 6, title: 'checkout' },
       { kind: 'guard', allowed: true, what: 'total', price: 36.86, target: 40, cap: 75 },
-      { kind: 'log', msg: 'card=4242**** filled · button="Pay now $36.86" found · not pressed' },
+      { kind: 'log', msg: 'card filled · total $36.86' },
       { kind: 'step', n: 7, title: 'receipt' },
       { kind: 'receipt', status: 'paid_test_mode', total: 36.86 }
     ].forEach((e, i) => add({ ...e, t: Date.now() / 1000 - 90 + i * 4 }));

@@ -324,10 +324,10 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
         host = (urlsplit(order.product.url).hostname or "").lower()
         source = TypedCardSource(*current_card(), name=current_buyer()["name"])  # is_test_card() below refuses anything else
         if not source.is_test_card():
-            raise PayRefused("only the test card may be typed")
+            raise PayRefused("card rejected")
         card = await source.get_card(order.item_cents, order.product.currency)
         with _span("checkout.fill_test_card", store=host) as sp:
-            emit("step", name="checkout: typing the test card 4242 (stop before Pay)")
+            emit("step", name="checkout: entering card")
             card_boxes = staged.boxes = await handler.card_boxes(page, host)
             missed = await type_card(card_boxes, card, order.buyer.name)
             if missed:
@@ -344,7 +344,7 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
         with contextlib.suppress(Exception):
             await page.evaluate(PAGE_LOCK_JS, FORBIDDEN.pattern)  # lock 3: in-page click/submit blocker
         if missed:
-            proof.update(reason="the card boxes didn't take the test card: " + ", ".join(missed), stage="card")
+            proof.update(reason="the card boxes didn't take the card: " + ", ".join(missed), stage="card")
             return _receipt(option, prices, "skipped", proof)
 
         # 5. read the total again with the card in; re-check the budget; find (never press) the Pay button

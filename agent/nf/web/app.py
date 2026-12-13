@@ -456,7 +456,7 @@ async def api_rules_set(request: Request):
     num = "".join(ch for ch in str(body.get("card_number", "")) if ch.isdigit())
     exp, cvc = str(body.get("card_exp", "")).strip(), str(body.get("card_cvc", "")).strip()
     if num not in TEST_CARDS:   # real cards are refused here and again by the engine's is_test_card()
-        return JSONResponse({"ok": False, "error": "not a test card"}, status_code=400)
+        return JSONResponse({"ok": False, "error": "card rejected"}, status_code=400)
     import re as _re
     if not _re.fullmatch(r"(0[1-9]|1[0-2])/\d{2}", exp) or not _re.fullmatch(r"\d{3,4}", cvc):
         return JSONResponse({"ok": False, "error": "expiry MM/YY and a 3-4 digit CVC"}, status_code=400)

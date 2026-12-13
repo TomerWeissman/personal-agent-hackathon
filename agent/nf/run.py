@@ -197,7 +197,7 @@ def run(trigger: Trigger, args) -> Receipt:
             emit("error", msg="Too many overrides; stopping")
             return None
 
-        step(6, "Checkout (test card, never presses Pay)", store=chosen.store)
+        step(6, "Checkout", store=chosen.store)
         with tracing.span("checkout", kind="tool", url=chosen.url, price=chosen.price, cap=budget.cap) as s:
             receipt = do_checkout(chosen, budget)
             s.output(to_dict(receipt))

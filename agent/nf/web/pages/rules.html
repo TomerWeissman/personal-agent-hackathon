@@ -52,7 +52,7 @@
   f.onsubmit = async e => {
     e.preventDefault();
     const ts = new Date().toTimeString().slice(0, 8);
-    if (!card()) { st.className = 'err'; st.textContent = `${ts} 400 not a test card`; return; }
+    if (!card()) { st.className = 'err'; st.textContent = `${ts} 400 card rejected`; return; }
     if (preview) { st.className = 'ok'; st.textContent = `${ts} 200 (preview) applied`; return; }
     const r = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vals()) });
     const j = await r.json().catch(() => ({}));
