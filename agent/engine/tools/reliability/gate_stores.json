@@ -1,0 +1,60 @@
+{
+ "note": "Reliability gate store set (2026-12-11). The old branch keeps no store-check records (they live with the live service, off limits), so this is about 10 Shopify stores with cheap in-stock physical items, checked with one no-browser lookup each. The gate counts only stores the old engine passes. Never store.nonesuch.com.",
+ "stores": [
+  {
+   "name": "puravidabracelets",
+   "platform": "shopify",
+   "url": "https://www.puravidabracelets.com/products/neon-moon-bracelet?variant=39353291243606"
+  },
+  {
+   "name": "deathwishcoffee",
+   "platform": "shopify",
+   "url": "https://www.deathwishcoffee.com/products/bold-soul-scoop?variant=40191094718519"
+  },
+  {
+   "name": "tentree",
+   "platform": "shopify",
+   "url": "https://www.tentree.com/products/womens-thong?variant=41607264567482"
+  },
+  {
+   "name": "savannahbee",
+   "platform": "shopify",
+   "url": "https://savannahbee.com/products/savannah-bee-stickers?variant=44033578696928"
+  },
+  {
+   "name": "theartofshaving",
+   "platform": "shopify",
+   "url": "https://www.theartofshaving.com/products/black-brush-stand?variant=59187673170001"
+  },
+  {
+   "name": "brooklinen",
+   "platform": "shopify",
+   "url": "https://www.brooklinen.com/products/classic-core-sheet-set"
+  },
+  {
+   "name": "popchart",
+   "platform": "shopify",
+   "url": "https://popchart.co/products/cats-categorized"
+  },
+  {
+   "name": "outerlayer",
+   "platform": "shopify",
+   "url": "https://outerlayer.com/products/felt-cherry-ornament"
+  },
+  {
+   "name": "hanjigifts",
+   "platform": "shopify",
+   "url": "https://hanjigifts.com/products/every-holiday-party-time-sticker-set"
+  },
+  {
+   "name": "mollyjogger",
+   "platform": "shopify",
+   "url": "https://www.mollyjogger.com/products/safety-match-sampler"
+  },
+  {
+   "name": "mountaincrestgardens",
+   "platform": "bigcommerce",
+   "url": "https://mountaincrestgardens.com/chick-charms-gold-nugget-plug/"
+  }
+ ]
+}

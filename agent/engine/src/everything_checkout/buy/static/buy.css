@@ -1,0 +1,38 @@
+/* The real-purchase page and its sign-in pages, in the demo widget's style (~/ec/mockups/widget-demo.html). */
+:root{color-scheme:light;--ink:#141414;--muted:#77756f;--line:#e6e4df;--bg:#faf9f6;--card:#fff;--ok:#137333;--warn:#a50e0e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+:focus-visible{outline:2px solid #1f5eff;outline-offset:2px}
+.card{max-width:640px;margin:32px auto;padding:20px 24px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.06)}
+@media (max-width:680px){.card{margin:16px;padding:16px}}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 16px}
+label{display:block;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+button{font:inherit;font-size:16px;padding:11px 16px;border-radius:12px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;margin-top:14px;min-height:44px}
+button.plain{background:#fff;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.note{background:#fdf6e3;border:1px solid #f0e2b6;border-radius:10px;padding:8px 10px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px;color:var(--ink);text-decoration:none;min-height:44px}
+.or{text-align:center;color:var(--muted);margin:10px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.top form button{margin:0;padding:6px 12px;min-height:32px;font-size:14px}
+.real{color:var(--warn);font-weight:600}
+.product{display:flex;gap:12px;align-items:center;margin-top:12px}
+.product img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.lines{margin-top:12px;border-top:1px solid var(--line)}
+.lines div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.lines .total{font-weight:600}
+.toggle{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:15px}
+.toggle input{width:auto}
+#msg{margin-top:12px;min-height:1.4em}#msg .ok{color:var(--ok)}#msg .bad{color:var(--warn)}
+.lock{color:var(--muted);font-size:13px;margin-top:8px}
+.early{font-size:14px;color:var(--ink);background:#f3f2ee;border-radius:8px;padding:6px 10px;margin:8px 0 0}
+
+/* The buyer hand-off panel (web/static/handoff.js; its own style tag is blocked by this page's CSP) */
+.ech{margin:12px 0;border:1px solid #e6e4df;border-radius:10px;overflow:hidden;background:#fff}
+.ech[hidden],.storelink[hidden]{display:none}
+.ech p{margin:8px 10px;font-size:14px}
+.ech img{display:block;max-width:100%;height:auto;margin:0 auto 8px;cursor:pointer;border:1px solid #eee}
+.ech img[hidden]{display:none}
+.storelink{margin:12px 0}

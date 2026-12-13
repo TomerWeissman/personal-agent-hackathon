@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everything Checkout demo chat</title>
+<meta name="ec-csrf" content="{{CSRF}}">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+/* The landing page's demo (Tomer's mockup ~/ec/mockups/demo-chat.html, 2026-12-13): a chat on the left that puts
+   the real checkout widget inline (/checkout in a same-origin frame), and "Behind the scenes" on the right: the
+   live view of the store's real checkout for whichever widget is running. Every run is a dry run with the test
+   card. Chat text is always set with textContent. */
+:root{color-scheme:light;--ink:#141414;--muted:#66645e;--line:#e6e4df;--bg:#faf9f6;--card:#fff;--ok:#137333;--warn:#a50e0e;--user:#ececea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:2px solid #1f5eff;outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;overflow:hidden}
+/* The page never scrolls: the line and the agent bar stay at the top, the composer at the bottom, and only the
+   thread scrolls between them (Tomer, 2026-12-13). */
+.left{position:relative;overflow:hidden;min-height:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.thread{width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:24px max(16px,calc((100% - 720px) / 2)) 20px;display:grid;gap:20px;align-content:start}
+.u{justify-self:end;max-width:80%;background:var(--user);padding:10px 14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.a{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start}
+.av{width:26px;height:26px;background:var(--ink);box-shadow:inset 0 0 0 5px var(--ink),inset 0 0 0 7px #fff}
+.a p{margin:3px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.a p.bad{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{border:1px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:14px;padding:7px 12px;cursor:pointer;min-height:36px}
+.chip:hover{background:#f1f0ec}.chip[disabled]{opacity:.35;cursor:default}
+.think{color:var(--muted);font-size:14px}
+/* the agent demo: a line, the agent bar, the agent's name on each reply, three product cards */
+.yours{flex:none;padding:9px 16px;font-size:13.5px;line-height:1.4;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg);text-wrap:balance}
+.yours b{color:var(--ink);font-weight:600}
+.abar{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.ag{flex:1;border:0;border-right:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;padding:10px 8px;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.ag:last-child{border-right:0}.ag:hover{color:var(--ink);background:#f7f6f2}
+.ag.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
+.ag .e{font-size:15px}
+.who{font:500 10.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0 2px}
+.av{display:grid;place-items:center;color:#fff;font-size:14px}
+.av:not(.ec){box-shadow:none}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px;max-width:560px}
+.p{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+.p .img{height:96px;background:#f1efea;overflow:hidden}
+.p .img img{width:100%;height:100%;object-fit:cover;display:block}
+.p .info{padding:7px 9px 9px;display:grid;gap:2px}
+.p .n{font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p .s{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .why{font-size:11.5px;color:#55534e;font-style:italic;line-height:1.3}
+.p .row{display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:6px}
+.p .pr{font-size:13px;font-weight:600}
+.buy{font:inherit;font-size:12.5px;font-weight:500;background:var(--ink);color:#fff;border:0;padding:6px 12px;cursor:pointer;min-height:32px}
+/* one choice per reply: the chosen card is marked, the others dim, every Buy in the group goes grey */
+.prods.chosen .p{transition:opacity .2s ease}
+.prods.chosen .p:not(.selected){opacity:.45}
+.p.selected{box-shadow:inset 0 0 0 1px var(--ink)}
+.prods.chosen .buy{background:#d8d5ce;color:#55534e;cursor:default}
+.p.busy{opacity:.55}.p.busy .buy{background:#d8d5ce;color:#55534e;cursor:default}
+.wf.old{opacity:.55;pointer-events:none}  /* a retired checkout: shown, but no longer live */
+.think::after,.dots::after{content:"";display:inline-block;width:9px;height:9px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;margin-left:7px;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wf{display:block;width:100%;max-width:440px;height:300px;border:0;margin-top:4px;background:transparent}
+.composer{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:14px 16px 14px}
+.box{max-width:720px;margin:0 auto;display:flex;background:#fff;border:1px solid var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.06)}
+.box input{flex:1;border:0;outline:0;font:inherit;font-size:16px;padding:14px 16px;background:transparent;color:var(--ink)}
+.box button{border:0;background:var(--ink);color:#fff;font:inherit;font-size:15px;font-weight:500;padding:0 20px;cursor:pointer}
+.box button:disabled{opacity:.6;cursor:default}
+.fine{max-width:720px;margin:8px auto 0;font-size:12px;color:var(--muted);text-align:center}
+.right{background:#f1f0ec;padding:20px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.rh{display:flex;align-items:center;justify-content:space-between;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lv{flex:1;border:1px solid var(--line);background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.06);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.lvbar{display:flex;align-items:center;gap:5px;padding:7px 10px;background:#f3f2ee;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.lvbar i{width:8px;height:8px;border-radius:50%;background:#dcdad4}.lvbar span{margin-left:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvbar b{color:#c0392b;font-size:11px;letter-spacing:.06em;visibility:hidden}.lv.on .lvbar b{visibility:visible}
+.scr{flex:1;position:relative;overflow:hidden;background:#fff}
+.scr img{display:block;width:100%;height:auto}
+.scr img[hidden]{display:none}
+.idle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);font-size:14px;padding:30px;gap:6px}
+.idle b{color:var(--ink);font-weight:500;font-size:15px}
+.idle[hidden]{display:none}
+.cap2{position:absolute;left:14px;bottom:12px;right:14px;width:fit-content;background:rgba(255,255,255,.94);border:1px solid var(--line);padding:5px 9px;font-size:13px;color:var(--ink)}
+.cap2[hidden]{display:none}
+.steps2{font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;min-height:18px}
+.steps2 span.d{color:var(--ok)}
+/* the phone page (Tomer's option C, 2026-12-13): opened on its own in a new tab; a slim top bar, the thread
+   scrolls, the input stays at the bottom; behind the scenes is a box under each checkout */
+.top{display:none}
+.bts{margin-top:8px;border:1px solid var(--line);background:#fff;max-width:440px}
+.bh{display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:13px;cursor:pointer;border:0;background:none;width:100%;font-family:inherit;color:var(--ink);text-align:left}
+.bh .dot{width:7px;height:7px;border-radius:50%;background:#cfccc5;flex:none}
+.bts.live .bh .dot{background:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.15)}
+.bh b{flex:1;font-weight:500}.bh s{text-decoration:none;color:var(--muted);font-size:12px}
+.blv{height:200px;border-top:1px solid var(--line);position:relative;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.bts.closed .blv{display:none}
+.lvb{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#f3f2ee;font-size:11px;color:var(--muted)}
+.lvb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bscr{position:relative;overflow:hidden;min-height:0;background:#fff}
+.bscr img{display:block;width:100%;height:auto}.bscr img[hidden]{display:none}
+.bcap{position:absolute;left:8px;bottom:8px;right:8px;width:fit-content;background:rgba(255,255,255,.95);border:1px solid var(--line);padding:3px 8px;font-size:12px;color:var(--ink)}
+@media (max-width:900px){
+  html,body{height:100dvh}
+  body{display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+  .logo{color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex:1}
+  .mark{width:18px;height:18px;background:var(--ink);box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 5.5px #fff}
+  .tag{font:500 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+  .tag i{width:6px;height:6px;border-radius:50%;background:#1a7f37}
+  .split{display:flex;flex-direction:column;flex:1;min-height:0;height:auto}
+  .left{border-right:0;flex:1;min-height:0;overflow:hidden}
+  .right{display:none}
+  .abar{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.abar::-webkit-scrollbar{display:none}
+  .ag{flex:1 0 auto;padding:10px 8px;font-size:13px;gap:5px}  /* three tabs fit 390 px; narrower screens scroll */
+  .prods{grid-template-columns:1fr;max-width:none}
+  .p{flex-direction:row}.p .img{width:84px;height:auto;min-height:72px;flex:none}.p .info{flex:1}
+  .buy{min-height:40px;padding:8px 14px}
+  .thread{flex:1;overflow:auto;padding:16px max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px));gap:14px}
+  .composer{position:static;background:var(--bg);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  .box{box-shadow:none}.box input{font-size:16px;padding:11px 12px}
+  .wf,.bts{max-width:none}
+  .a{grid-template-columns:20px minmax(0,1fr);gap:9px}.av{width:20px;height:20px}
+  .a p,.u{font-size:14.5px}
+  .chips .chip{font-size:13.5px}
+  .fine{font-size:11px;margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><a class="logo" href="https://everything.dativon.com/" target="_top"><span class="mark" aria-hidden="true"></span>Dativon</a><span class="tag"><i></i>Demo · dry run</span></div>
+<div class="split">
+  <div class="left" id="left">
+    <div class="yours">Different kinds of agents, each with <b>Everything Checkout</b> built in.</div>
+    <div class="abar" id="abar" role="tablist" aria-label="Agents"></div>
+    <div class="thread" id="t"></div>
+    <div class="composer">
+      <form class="box" id="f"><input id="q" placeholder="" autocomplete="off" maxlength="2000" aria-label="Message"><button id="send">Send</button></form>
+      <p class="fine">Uses sample details; nothing is bought. Every checkout is a dry run with a test card and stops before placing the order.</p>
+    </div>
+  </div>
+  <aside class="right" id="right" aria-label="Behind the scenes">
+    <div class="rh"><span>Behind the scenes</span><span id="tm"></span></div>
+    <div class="lv" id="lv">
+      <div class="lvbar"><i></i><i></i><i></i><span id="lvurl">waiting for a product</span><b>LIVE</b></div>
+      <div class="scr"><img id="frame" alt="The store's checkout as the engine sees it" hidden>
+        <div class="idle" id="idle"><b>The store's real checkout appears here</b>Ask for a product and watch it fill in the store's checkout as it happens.</div>
+        <span class="cap2" id="cap" hidden></span></div>
+    </div>
+    <div class="steps2" id="st"></div>
+  </aside>
+</div>
+<script type="application/json" id="picks">{{PICKS}}</script>
+<script src="/demo-chat.js"></script>
+</body>
+</html>

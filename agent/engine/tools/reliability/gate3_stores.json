@@ -1,0 +1,11 @@
+{
+ "note": "Reliability gate 3 (2026-12-11): Wix (new stores/wix.py), and the Squarespace and Magento routes Builder A built. Product links from the survey or one catalog read per store (Wix store-products-sitemap.xml, Squarespace ?format=json, Magento GraphQL). frontiercoop.com answered that read with 403 and is left out tonight.",
+ "stores": [
+  {"name": "hydrascapestickers", "platform": "wix", "url": "https://www.hydrascapestickers.com/product-page/grand-canyon-miniscape"},
+  {"name": "houseofsuppliez", "platform": "wix", "url": "https://www.houseofsuppliez.com/product-page/acrylic-powder-20"},
+  {"name": "weirdohbirds", "platform": "wix", "url": "https://www.weirdohbirds.com/product-page/cootie-tote-bag"},
+  {"name": "bettylupaperie", "platform": "squarespace", "url": "https://www.bettylupaperie.com/embellishments/p/wedding-detail-cards"},
+  {"name": "honeybearbakeshop", "platform": "squarespace", "url": "https://www.honeybearbakeshop.com/shop/p/iced-gingerbread-chai"},
+  {"name": "zumiez", "platform": "magento", "url": "https://www.zumiez.com/strike-gently-sword-kitten-sticker.html"}
+ ]
+}

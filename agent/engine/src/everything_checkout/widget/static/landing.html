@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dativon: Everything Checkout</title>
+<meta name="description" content="Let your users buy any product directly from your agentic platform.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://everything.dativon.com/">
+<meta property="og:title" content="Stop sending your users to someone else's checkout.">
+<meta property="og:description" content="Let them buy any product directly from your agentic platform.">
+<meta property="og:image" content="https://everything.dativon.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stop sending your users to someone else's checkout.">
+<meta name="twitter:description" content="Let them buy any product directly from your agentic platform.">
+<meta name="twitter:image" content="https://everything.dativon.com/og.png">
+<meta name="ec-csrf" content="{{CSRF}}">
+<meta name="referrer" content="no-referrer">
+<style>
+/* Tomer's approved mockups (~/ec/mockups/landing-desktop.html above 900 px, landing-phone.html below), with the
+   real demo widget from demo-widget.html. Square edges everywhere except the small round dots and the spinner. */
+:root{color-scheme:light;--ink:#141414;--muted:#66645e;--line:#e6e4df;--bg:#faf9f6;--card:#fff;--accent:#141414;--ok:#137333;--warn:#a50e0e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+:focus-visible{outline:2px solid #1f5eff;outline-offset:2px}
+.full{min-height:100vh;background:radial-gradient(1200px 500px at 50% -10%,#fff 0%,var(--bg) 60%);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.full *,.full *::before{border-radius:0!important}
+.full .dots::after{border-radius:50%!important}
+.canvas{max-width:1240px;margin:0 auto;padding:28px 0 30px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.nav{width:100%;display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.mark{width:22px;height:22px;background:var(--ink);box-shadow:inset 0 0 0 5px var(--ink),inset 0 0 0 7px #fff}
+.hero2{text-align:center;padding:var(--lift,30px) 0 10px;display:grid;justify-items:center;gap:14px}
+.full.open .hero2,.full.req .hero2,.full.chat .hero2{padding-top:30px}
+.hero2 h1{margin:0;font-size:clamp(32px,3.6vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:650;text-wrap:balance}
+.hero2 p{margin:0;font-size:19px;color:#55534e;max-width:56ch}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;font-size:14px;font-weight:600;color:#9a978f;letter-spacing:-.005em}
+.trust .tl{font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.cta{background:var(--ink);color:#fff;padding:9px 14px;font-weight:500;font-size:15px;text-decoration:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;-webkit-tap-highlight-color:transparent}
+.cta .ext{display:none;width:12px;height:12px;margin-left:6px}
+.cta.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.drawer{width:100%;display:none}
+.drawer>.din{display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 0 30px}
+/* One movement at a time, transform and opacity only (Tomer, 2026-12-13): the hero glides up (landing.js), then
+   the drawer fades in from 12 px above. Nothing animates layout. */
+.full.open .drawer.demo,.full.req .drawer.reqf{display:block;animation:drawerin .28s ease-out .2s both}
+@keyframes drawerin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.lab{display:block;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lrow{display:flex;background:#fff;border:1px solid var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.06)}
+.lrow:focus-within{box-shadow:0 0 0 3px rgba(20,20,20,.12),0 8px 28px rgba(0,0,0,.06)}
+input.lin{flex:1;padding:14px 16px;border:0;outline:0;font:inherit;font-size:17px;color:var(--ink);background:#fff;width:100%;text-overflow:ellipsis}
+input.lin::placeholder{color:#b3b0a8}
+.lgo{background:var(--ink);color:#fff;padding:14px 20px;border:0;font:inherit;font-size:16px;font-weight:500;white-space:nowrap;cursor:pointer}
+.lgo:disabled{opacity:.6;cursor:default}
+.lhint{font-size:13px;color:var(--muted)}
+.lhint button{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}.lhint button:disabled{opacity:.5;cursor:default}
+.reqbox{width:min(520px,100%);display:grid;gap:6px;margin:0}
+.reqbox .rqok{display:none;margin:0;font-size:16px;text-align:center;padding:14px 0}
+.reqbox .rqerr{margin:0;font-size:13px;color:var(--warn);min-height:1em}
+.reqbox.sent .lrow,.reqbox.sent .lhint,.reqbox.sent .lab,.reqbox.sent .rqerr{display:none}.reqbox.sent .rqok{display:block}
+/* the demo: our chat page (/demo-chat) in a frame under the hero buttons (Tomer's mockup 2026-12-13) */
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.foot{max-width:1240px;margin:0 auto;padding:24px 0 32px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.chatframe{width:min(1180px,100%);height:640px;border:1px solid var(--line);background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.06)}
+.chatframe iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:900px){
+  .canvas{padding:14px 0 26px;align-items:stretch;gap:16px}
+  .nav{padding-bottom:12px}
+  .logo{font-size:16px;gap:8px}.mark{width:20px;height:20px;box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 6px #fff}
+  .hero2{text-align:left;justify-items:start;gap:10px;padding:6px 0 0!important}
+  .hero2 h1{font-size:30px;line-height:1.1;letter-spacing:-.025em}
+  .hero2 p{font-size:16px}
+  .ctas{justify-content:flex-start;margin-top:4px;order:3}
+  .trust{order:4;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);font-size:14px;font-weight:500;color:#55534e;width:100%;margin-top:6px}
+  .trust span{background:#fff;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trust .tl{grid-column:1/-1;background:var(--bg);padding:0 0 6px}
+  .hero2 .trust{display:none}  /* Tomer, 2026-12-13: no platform row on phones */
+  .drawer>.din{align-items:stretch;gap:16px;padding:0 0 4px}
+  .reqbox,.chatframe{width:100%}
+  .cta .ext{display:inline-block}
+  .drawer.demo{display:none}  /* phones open the chat in a new tab */
+  .chatframe{height:620px;width:auto!important;margin:0 -16px;border-left:0;border-right:0;box-shadow:none;background:var(--bg)}
+  .ctas{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:8px}
+  .ctas .cta{justify-self:stretch;justify-content:center;text-align:center;line-height:1.25;padding:8px 12px;min-height:52px;font-size:15px}
+  .reqbox .lrow{flex-direction:column}
+  .reqbox .rqok{text-align:left;padding:10px 0}
+  input.lin{padding:12px 14px;font-size:16px}
+  .lgo{padding:12px;font-size:15px;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="full" id="full"><div class="canvas">
+  <nav class="nav"><div class="logo"><span class="mark" aria-hidden="true"></span>Dativon</div></nav>
+
+  <header class="hero2">
+    <h1>Stop sending your users to someone else's checkout.</h1>
+    <p>Let them buy any product directly from your agentic platform.</p>
+    <div class="trust"><span class="tl">Completes checkouts on</span><span>Shopify</span><span>WooCommerce</span><span>BigCommerce</span><span>Wix</span><span>and more</span></div>
+    <div class="ctas"><a class="cta" href="#request" data-p="req" aria-expanded="false" aria-controls="reqdrawer">Join the waitlist</a><a class="cta ghost" href="/demo-chat" target="_blank" rel="noopener" data-p="open" aria-expanded="false" aria-controls="demodrawer">Try the demo<svg class="ext" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 2H10v5.5M10 2 3 9"/></svg></a></div>
+  </header>
+
+  <div class="drawer reqf" id="reqdrawer"><div class="din">
+    <form class="reqbox" id="request" novalidate aria-label="Join the waitlist">
+      <label class="lab" for="rqe">Your email</label>
+      <div class="lrow"><input id="rqe" class="lin" type="email" required maxlength="254" placeholder="you@company.com" autocomplete="email"><button class="lgo" type="submit" id="rqgo">Join the waitlist</button></div>
+      <div class="lhint">We'll email you when Everything Checkout launches. We only use your email to tell you when we launch.</div>
+      <input class="hp" name="website" id="rqw" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="rqerr" id="rqerr" aria-live="polite"></p>
+      <p class="rqok" role="status">You're on the list. We'll let you know when it's live.</p>
+    </form>
+  </div></div>
+
+  <div class="drawer demo" id="demodrawer"><div class="din">
+    <div class="chatframe" id="demo"><iframe id="demoframe" title="Everything Checkout demo chat" data-src="/demo-chat"></iframe></div>
+  </div></div>
+</div></div>
+
+<footer class="foot">© Dativon</footer>
+<script src="/landing.js"></script>
+</body>
+</html>

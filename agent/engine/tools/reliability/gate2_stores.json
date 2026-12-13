@@ -1,0 +1,16 @@
+{
+ "note": "Reliability gate 2 additions (2026-12-11): 6 Shopify stores from the brain's HYP-0002 sample and 5 WooCommerce stores from the milestone 2 survey. No pre-check visits (fewer requests per store). Never store.nonesuch.com; scrubdaddy left out (Cloudflare 403 in the survey).",
+ "stores": [
+  {"name": "greerchicago", "platform": "shopify", "url": "https://greerchicago.com/products/gab-art-design-love-is-so-cool-greeting-card"},
+  {"name": "lindsayletters", "platform": "shopify", "url": "https://lindsayletters.com/products/wild-garland-art-print-by-lindsay-letters"},
+  {"name": "cca-bookstore", "platform": "shopify", "url": "https://cca-bookstore.com/products/black-architect"},
+  {"name": "fiercelycurious", "platform": "shopify", "url": "https://fiercelycurious.com/products/become"},
+  {"name": "editorskeys", "platform": "shopify", "url": "https://editorskeys.com/products/livestream-keyboard-backlit"},
+  {"name": "nomz", "platform": "shopify", "url": "https://nomz.com/products/halloween-variety-pack"},
+  {"name": "offermanwoodshop", "platform": "woocommerce", "url": "https://offermanwoodshop.com/store/kindlin/little-woodchucks-sticker-set"},
+  {"name": "greenmountaingrills", "platform": "woocommerce", "url": "https://www.greenmountaingrills.com/products/hopper-lid-dc-trek/"},
+  {"name": "eephusleague", "platform": "woocommerce", "url": "https://eephusleague.com/product/the-halfliner/"},
+  {"name": "nalgene", "platform": "woocommerce", "url": "https://nalgene.com/product/gene-the-nalgene-sticker/"},
+  {"name": "vanleeuwenicecream", "platform": "woocommerce", "url": "https://vanleeuwenicecream.com/product/vegan-vanilla-bean/"}
+ ]
+}

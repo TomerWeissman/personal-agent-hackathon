@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everything Checkout</title>
+<meta name="ec-csrf" content="{{CSRF}}">
+<meta name="referrer" content="no-referrer">
+<style>
+:root,:root[data-theme]{color-scheme:light;--ink:#141414;--muted:#66645e;--line:#e6e4df;--bg:#faf9f6;--card:#fff;--accent:#141414;--ok:#137333;--warn:#a50e0e}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+:focus-visible{outline:2px solid #1f5eff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#w{position:fixed;left:24px;top:24px;width:min(640px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.06);touch-action:none}
+#w.drag{box-shadow:0 14px 40px rgba(0,0,0,.12)}
+#h{height:16px;cursor:grab;display:flex;justify-content:center;align-items:center;border-radius:16px 16px 0 0}
+#h::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--line)}
+#w.drag #h{cursor:grabbing}
+#g{margin:0 12px;border-bottom:1px solid var(--line)}
+.r{display:flex;border-top:1px solid var(--line)}.r:first-child{border-top:0}
+.c{padding:8px 12px 9px;flex:1}.c+.c{border-left:1px solid var(--line)}
+.c label{display:block;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.c input{width:100%;border:0;padding:0;font:inherit;font-size:16px;color:var(--ink);background:transparent;outline:none;text-overflow:ellipsis}
+.c input::placeholder{color:#b3b0a8}
+.c .v{font-size:16px;white-space:nowrap}
+.c .v small{color:var(--muted);font-size:13px}
+.ship button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:0;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;text-align:left}
+.ship button span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ship .ph{color:#b3b0a8}
+.ship i{font-style:normal;color:var(--muted);font-size:12px;transition:transform .15s}.ship button[aria-expanded=true] i{transform:rotate(180deg)}
+#shippanel{background:#fcfbf9;border-top:1px solid var(--line)}#shippanel .r:first-child{border-top:0}
+.done{flex:0 0 auto;display:flex;align-items:center}.done button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:50%;width:36px;height:36px;padding:0;cursor:pointer}.done button:hover{background:var(--bg)}
+.wide{flex:1.4 1 0}.e{flex:0 0 84px}.pr{display:flex;align-items:center;gap:10px}.th{width:32px;height:32px;border-radius:7px;object-fit:cover;background:linear-gradient(135deg,#ffe3d1,#dcd2fb);flex:none}
+.pn{flex:1;min-width:0;line-height:1.25}.pn b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn small{color:var(--muted);font-size:12px}.pp{font-size:15px}
+.c input[type=number]{-moz-appearance:textfield}.prod+.n{flex:0 0 72px}
+.qb{width:32px;padding:0!important;font-size:16px!important}#qty{min-width:22px;text-align:center;font-size:15px}
+.choices{margin-top:8px;border-top:1px dashed var(--line)}.ch{display:flex;align-items:center;gap:10px;padding:6px 0 0}
+.ch .cl{flex:0 0 56px;font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.ch select{flex:0 1 220px;font:inherit;font-size:15px;padding:6px 30px 6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%2377756f%27 stroke-width=%271.5%27/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;color:var(--ink);cursor:pointer}
+.step{display:inline-flex;align-items:center;gap:6px}.qb{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:50%;font-size:16px;line-height:1;cursor:pointer;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.cl{font-size:13px;color:var(--muted);margin-right:2px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:32px;color:var(--ink)}
+.chips button[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt{flex:0 0 150px}.opt select{width:100%;border:0;padding:0;font:inherit;font-size:16px;background:transparent;color:var(--ink);cursor:pointer}
+#msg a{color:var(--ink)}
+.n{flex:0 0 64px}.x{flex:0 0 96px}.s{flex:0 0 120px}
+#f{display:flex;align-items:center;gap:12px;padding:10px 12px 12px 24px}
+#wt{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink);min-height:32px;white-space:nowrap}#wt[aria-expanded=true]{border-color:var(--ink)}
+#watch{margin:0 12px;border:1px solid transparent;border-radius:10px;overflow:hidden;max-height:0;opacity:0;transition:max-height .45s ease,opacity .3s ease,margin .45s ease}
+.ecw-screen img[hidden]{display:none!important}
+#watch.open{max-height:220px;opacity:1;margin-top:10px;border-color:var(--line)}
+.wb{display:flex;align-items:center;gap:5px;padding:6px 10px;background:#f3f2ee;font-size:12px;color:var(--muted)}.wb i{width:8px;height:8px;border-radius:50%;background:#dcdad4}.wb span{margin-left:6px;flex:1}.wb b{color:#c0392b;font-size:11px;letter-spacing:.06em}
+.ws{height:150px;padding:14px;background:#fff;position:relative}.wl{height:10px;border-radius:4px;background:#efede8;margin:0 0 10px;width:70%}.wl.s{width:45%}
+.ws p{position:absolute;left:14px;bottom:10px;margin:0;font-size:13px;color:var(--ink)}
+#msg{flex:1;font-size:14px;color:var(--muted)}
+#msg b{color:var(--ink);font-weight:600}#msg .ok{color:var(--ok)}#msg .bad{color:var(--warn)}
+#pay{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:16px;cursor:pointer;min-height:44px;white-space:nowrap}
+#pay span{opacity:.6;font-size:13px;margin-left:6px}#pay small{font-size:13px;opacity:.75}#pay:disabled{opacity:.55;cursor:default}
+#report{padding:0 24px 10px;font-size:12px;color:var(--muted)}#report button{border:0;background:none;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
+#report input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;width:min(320px,60%);margin:0 6px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}.hint button{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}.hint button:disabled{opacity:.5;cursor:default}
+/* The live view beside the checkout on wide screens (Tomer, 2026-12-11), above the Pay row on narrow ones. */
+@media (min-width:1200px){
+  #watch-slot{position:absolute;top:0;left:calc(100% + 16px);width:520px;height:100%;pointer-events:none}
+  #watch-slot .ecw-watch{margin:0;height:100%;max-height:none;opacity:0;transform:translateX(24px);border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.06);transition:opacity .35s ease,transform .45s ease}
+  #watch-slot .ecw-watch.open{opacity:1;transform:none;margin:0;pointer-events:auto}
+  #watch-slot .ecw-bar{border-radius:16px 16px 0 0}
+  #watch-slot .ecw-screen{height:calc(100% - 30px);align-items:flex-start;overflow:hidden;border-radius:0 0 16px 16px}
+}
+#pay.ok,#pay.ok:disabled{background:#e6f4ea;color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);opacity:1}
+#pay.warn,#pay.warn:disabled{background:#fce8e6;color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);opacity:1;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#again{border:0;background:none;padding:0;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer;white-space:nowrap}
+.dots::after{content:"";display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;margin-left:6px;vertical-align:-1px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.r{flex-wrap:wrap}.c{flex:1 1 100%}.c+.c{border-left:0;border-top:1px solid var(--line)}.n,.x,.s,.e,.opt{flex:1 1 30%}.done{flex:1 1 100%}.r .n+.c,.r .x+.x{border-left:1px solid var(--line);border-top:0}#f{padding-left:12px}}
+/* The chat variant (/checkout?...&variant=chat, inside the demo chat; Tomer 2026-12-13): in the flow of the frame,
+   compact type, the address always open on the cell grid, no status line unless something needs the visitor, and
+   the Pay button carries the state (loading and paying spinners, "Waiting for the checkout...", "Done ✓"). */
+html[data-variant=chat],html[data-variant=chat] body{height:auto;overflow:hidden;background:transparent}
+html[data-variant=chat] #w{position:static;width:100%;box-shadow:none;touch-action:auto}
+html[data-variant=chat] #h,html[data-variant=chat] #report,html[data-variant=chat] .c.ship,html[data-variant=chat] .r:has(> .c > #link){display:none}
+html[data-variant=chat] .c{padding:5px 10px 6px}html[data-variant=chat] .c label{font-size:9.5px;margin-bottom:1px}
+html[data-variant=chat] .c input,html[data-variant=chat] .c .v,html[data-variant=chat] #qty,html[data-variant=chat] .ch select{font-size:13px}
+html[data-variant=chat] .pn b{font-size:13.5px}html[data-variant=chat] .pn small{font-size:11px}html[data-variant=chat] .pp,html[data-variant=chat] #msg{font-size:12.5px}
+html[data-variant=chat] .th{width:28px;height:28px}html[data-variant=chat] .ch select{padding:4px 28px 4px 8px}
+html[data-variant=chat] #shippanel{background:transparent;border-top:1px solid var(--line)}
+html[data-variant=chat] #shippanel .r{flex-wrap:nowrap}html[data-variant=chat] #shippanel .c{flex:1 1 0}
+html[data-variant=chat] #shippanel .c+.c{border-left:1px solid var(--line);border-top:0}
+html[data-variant=chat] #f{padding:8px 10px 10px 16px;gap:10px;justify-content:flex-end}
+html[data-variant=chat] #msg{display:none}html[data-variant=chat] #msg:has(.bad){display:block}
+html[data-variant=chat] #pay{min-height:36px;padding:6px 14px;font-size:13.5px}html[data-variant=chat] #pay small{font-size:12px}
+html[data-variant=chat] #pay.loading::after,html[data-variant=chat] #pay.busy::after{content:"";display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-left:8px;vertical-align:-1px;animation:spin .8s linear infinite}
+@media (max-width:600px){html[data-variant=chat] #pay{min-height:44px;flex:1 1 auto}html[data-variant=chat] .c input{font-size:16px}}
+</style>
+<div id="w" role="dialog" aria-label="Checkout">
+  <div id="h" tabindex="0" aria-label="Drag to move the checkout. Arrow keys move it too."></div>
+  <form id="frm">
+    <div id="g">
+      <div class="r">
+        <div class="c"><label for="link">Product link</label><input id="link" type="url" placeholder="Paste any product link" data-sample="{{SAMPLE}}"><div class="hint">Paste a link to any product, or <button type="button" id="random" title="A product from a store that works today"><span aria-hidden="true">🎲</span> try a random store</button></div></div>
+      </div>
+      <div id="more" hidden>
+      <div class="r">
+        <div class="c prod"><label>Product</label><div class="pr"><img class="th" id="pic" alt="" hidden><span class="th" id="nopic"></span><span class="pn"><b id="pname"></b><small id="pstore"></small></span><span class="pp" id="pp"></span></div>
+          <div class="choices" id="choices">
+            <div class="ch" id="qtyrow" hidden><span class="cl">Qty</span><span class="step"><button type="button" class="qb" data-d="-1" aria-label="Fewer">−</button><output id="qty">1</output><button type="button" class="qb" data-d="1" aria-label="More">+</button></span></div>
+          </div></div>
+      </div>
+      </div>
+      <div class="r">
+        <div class="c"><label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@email.com"></div>
+        <div class="c ship"><label for="shipbtn">Ship to</label><button type="button" id="shipbtn" aria-expanded="false" aria-controls="shippanel"><span id="shipsum" class="ph">Add address</span><i aria-hidden="true">▾</i></button></div>
+      </div>
+      <div id="shippanel" hidden>
+        <div class="r"><div class="c"><label for="ad">Address</label><input id="ad" autocomplete="address-line1" placeholder="Street and number, apt"></div></div>
+        <div class="r"><div class="c"><label for="ci">City</label><input id="ci" autocomplete="address-level2"></div><div class="c n"><label for="st">State</label><input id="st" autocomplete="address-level1"></div><div class="c x"><label for="zp">ZIP</label><input id="zp" inputmode="numeric" autocomplete="postal-code"></div><div class="c done"><button type="button" id="shipdone" aria-label="Close address" title="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+      </div>
+      <div class="r">
+        <div class="c"><label for="nm">Name on card</label><input id="nm" autocomplete="cc-name" placeholder="Jane Doe"></div>
+        <div class="c wide"><label for="cn">Card</label><input id="cn" inputmode="numeric" autocomplete="cc-number" placeholder="Card number"></div>
+        <div class="c e"><label for="ex">Exp</label><input id="ex" autocomplete="cc-exp" placeholder="MM / YY"></div>
+        <div class="c n"><label for="cv">CVC</label><input id="cv" inputmode="numeric" autocomplete="cc-csc" placeholder="123"></div>
+      </div>
+    </div>
+    <div id="handoff-slot" data-on="{{HANDOFF}}" hidden></div>
+    <div id="watch-slot"></div>
+    <div id="f"><div id="msg" aria-live="polite"></div><button type="button" id="again" hidden>Run again</button><button id="pay" type="submit" disabled>Pay</button></div>
+  </form>
+  <div id="report" {{REPORT_HIDDEN}}><button type="button" id="report-open">Report a problem</button>
+    <span id="report-box" hidden><input id="report-note" maxlength="500" placeholder="What went wrong?" aria-label="What went wrong"><button type="button" id="report-send">Send</button></span>
+    <span id="report-said" aria-live="polite"></span></div>
+</div>
+
+<script src="/watch.js"></script>
+<script src="/demo-widget.js"></script>
+</body>
+</html>

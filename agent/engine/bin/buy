@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Tomer's controls for the real-purchase page: approve | revoke | reset-lock | on | off | list | leakgrep.
+# Agents never run approve, reset-lock or on (PRD R29). See src/everything_checkout/buy/cli.py.
+set -euo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$here"
+umask 077
+exec "${EC_VENV:-$HOME/ec/venv}/bin/python" -m everything_checkout.buy.cli "$@"

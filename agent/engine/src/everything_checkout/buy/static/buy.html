@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ec-csrf" content="{{CSRF}}">
+<meta name="ec-handoff" content="{{HANDOFF}}">
+<title>Real purchase</title>
+<link rel="stylesheet" href="/buy/static/buy.css">
+</head>
+<body>
+<main class="card">
+  <div class="top"><span>Signed in as {{EMAIL}}</span>
+    <form method="post" action="/buy/signout"><input type="hidden" name="csrf" value="{{CSRF}}"><button class="plain" type="submit">Sign out</button></form></div>
+  <h1>Buy anything</h1>
+  <p class="sub">Paste a product link. Real orders use your own card; dry runs stop before Place order.</p>
+  <label for="link">Product link</label><input id="link" type="url" autocomplete="off" placeholder="https://store.example/products/...">
+  <div id="product" class="product" hidden><img id="pimg" alt=""><div><b id="pname"></b><br><small id="pstore"></small> · <span id="pprice"></span></div></div>
+  <div id="options"></div>
+  <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+  <label for="name">Name</label><input id="name" autocomplete="name">
+  <label for="line1">Address</label><input id="line1" autocomplete="address-line1">
+  <label for="line2">Apt, suite (optional)</label><input id="line2" autocomplete="address-line2">
+  <div class="row"><div><label for="city">City</label><input id="city" autocomplete="address-level2"></div>
+    <div><label for="state">State</label><input id="state" autocomplete="address-level1" maxlength="2"></div>
+    <div><label for="zip">ZIP</label><input id="zip" autocomplete="postal-code"></div></div>
+  <label for="phone">Phone</label><input id="phone" autocomplete="tel">
+  <div class="lines" id="lines" hidden>
+    <div><span>Item</span><span id="litem"></span></div><div><span>Shipping</span><span id="lship"></span></div>
+    <div><span>Tax</span><span id="ltax"></span></div><div class="total"><span>Total</span><span id="ltotal"></span></div></div>
+  <label for="cn">Card number</label><input id="cn" inputmode="numeric" autocomplete="off">
+  <div class="row"><div><label for="exp">Expiry (MM/YY)</label><input id="exp" autocomplete="off"></div>
+    <div><label for="cvc">CVC</label><input id="cvc" inputmode="numeric" autocomplete="off"></div></div>
+  <label class="toggle"><input id="dry" type="checkbox" checked> Dry run (stops before Place order)</label>
+  <button id="pay" type="button" disabled>Pay</button>
+  <p id="early" class="early" hidden>Pressing Pay now pays the full price with shipping and tax when it arrives (up to $250)</p>
+  <button id="yes" type="button" hidden>Pay this total</button>
+  <div id="msg" aria-live="polite"></div>
+  <div id="handoff"></div>
+  <p id="storelink" class="storelink" hidden><a id="storehref" target="_blank" rel="noopener noreferrer">Finish on the store's own checkout</a><br><small id="storenote"></small></p>
+  <p class="lock">Card used once, never saved. Real orders: $250 cap, Place order pressed once.</p>
+</main>
+<script src="/buy/static/buy.js"></script>
+</body>
+</html>

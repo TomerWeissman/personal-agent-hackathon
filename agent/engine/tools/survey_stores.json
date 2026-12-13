@@ -1,0 +1,31 @@
+{
+  "note": "Milestone 2 timing survey. One visit per store per round. Platforms were checked with one homepage GET each (2026-12-11). Entries without a url get a cheap, in-stock, physical product picked from the store's own catalog feed before the timed run.",
+  "stores": [
+    {"name": "puravidabracelets", "platform": "shopify", "origin": "https://www.puravidabracelets.com"},
+    {"name": "deathwishcoffee", "platform": "shopify", "origin": "https://www.deathwishcoffee.com"},
+    {"name": "tentree", "platform": "shopify", "origin": "https://www.tentree.com"},
+    {"name": "savannahbee", "platform": "shopify", "origin": "https://savannahbee.com"},
+    {"name": "theartofshaving", "platform": "shopify", "origin": "https://www.theartofshaving.com"},
+    {"name": "nalgene", "platform": "woocommerce", "origin": "https://nalgene.com"},
+    {"name": "scrubdaddy", "platform": "woocommerce", "origin": "https://scrubdaddy.com"},
+    {"name": "offermanwoodshop", "platform": "woocommerce", "origin": "https://offermanwoodshop.com"},
+    {"name": "lamarzoccousa", "platform": "woocommerce", "origin": "https://lamarzoccousa.com"},
+    {"name": "vanleeuwenicecream", "platform": "woocommerce", "origin": "https://vanleeuwenicecream.com"},
+    {"name": "eephusleague", "platform": "woocommerce", "origin": "https://eephusleague.com"},
+    {"name": "greenmountaingrills", "platform": "woocommerce", "origin": "https://www.greenmountaingrills.com"},
+    {"name": "mountaincrestgardens", "platform": "bigcommerce", "origin": "https://mountaincrestgardens.com",
+     "url": "https://mountaincrestgardens.com/chick-charms-gold-nugget-plug/"},
+    {"name": "zumiez", "platform": "magento", "origin": "https://www.zumiez.com",
+     "url": "https://www.zumiez.com/strike-gently-sword-kitten-sticker.html"},
+    {"name": "shopnotworkrelated", "platform": "squarespace", "origin": "https://www.shopnotworkrelated.com"},
+    {"name": "thefancyfriend", "platform": "squarespace", "origin": "https://thefancyfriend.com"},
+    {"name": "hydrascapestickers", "platform": "wix", "origin": "https://www.hydrascapestickers.com"},
+    {"name": "bettylupaperie", "platform": "squarespace", "origin": "https://www.bettylupaperie.com"},
+    {"name": "houseofsuppliez", "platform": "wix", "origin": "https://www.houseofsuppliez.com"},
+    {"name": "anchorandcrew", "platform": "bigcommerce", "origin": "https://www.anchorandcrew.com"},
+    {"name": "littleclayland", "platform": "squarespace", "origin": "https://www.littleclayland.com"},
+    {"name": "papierpatate", "platform": "wix", "origin": "https://www.papierpatate.com"},
+    {"name": "upliftdesk", "platform": "custom", "origin": "https://www.upliftdesk.com",
+     "url": "https://www.upliftdesk.com/en/duomount-power-strip/"}
+  ]
+}

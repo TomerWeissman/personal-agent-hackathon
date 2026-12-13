@@ -1,0 +1,1200 @@
+[
+ {
+  "name": "puravidabracelets",
+  "platform": "shopify",
+  "origin": "https://www.puravidabracelets.com",
+  "when": "2026-12-11 00:48:48",
+  "pick": {
+   "url": "https://www.puravidabracelets.com/products/neon-moon-bracelet?variant=39353291243606",
+   "variant_id": "39353291243606",
+   "name": "Neon Moon Bracelet",
+   "price_cents": 540
+  },
+  "lookup": {
+   "ok": true,
+   "route": "products.json",
+   "ms": 148,
+   "name": "Neon Moon Bracelet",
+   "price_cents": 540
+  },
+  "route": "Shopify cart permalink with checkout prefill",
+  "final_path": "/checkouts/cn/hWNK8yv4J1WasazXgZW54iUa/en-us",
+  "marks_ms": {
+   "checkout_open": 3167,
+   "form_ready": 5962,
+   "card_ready": 9271,
+   "full_price": 9570
+  },
+  "prices_cents": {
+   "subtotal": 540,
+   "shipping": 500,
+   "tax": 109,
+   "total": 1149
+  },
+  "payment_hosts": [
+   "checkout.pci.shopifyinc.com",
+   "checkout.pci.shopifyinc.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [
+   "prefill missed country"
+  ],
+  "stopped": "",
+  "round": 1
+ },
+ {
+  "name": "nalgene",
+  "platform": "woocommerce",
+  "origin": "https://nalgene.com",
+  "when": "2026-12-11 00:49:27",
+  "pick": {
+   "url": "https://nalgene.com/product/gene-the-nalgene-sticker/",
+   "slug": "gene-the-nalgene-sticker",
+   "name": "Gene The Nalgene Sticker",
+   "price_cents": 500
+  },
+  "lookup": {
+   "ok": true,
+   "route": "store-api",
+   "ms": 3596,
+   "name": "Gene The Nalgene Sticker",
+   "price_cents": 500
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/checkout/",
+  "marks_ms": {
+   "product_page": 754,
+   "store_api_cart": 16036,
+   "store_api_full_price": 16036,
+   "checkout_open": 22415
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 3661ms, /products 200 3620ms, /cart/add-item 201 3802ms, /cart/update-customer 200 4022ms",
+   "store api totals: {'items': 500, 'shipping': 1000, 'tax': 51, 'total': 1551} rates=2",
+   "checkout: classic form.checkout",
+   "switched payment method to credit card\n\t\t\t\t\t\t\t\t\t\t\t\t\t cybersource_cr"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 1
+ },
+ {
+  "name": "mountaincrestgardens",
+  "platform": "bigcommerce",
+  "origin": "https://mountaincrestgardens.com",
+  "when": "2026-12-11 00:51:25",
+  "pick": {
+   "url": "https://mountaincrestgardens.com/chick-charms-gold-nugget-plug/"
+  },
+  "lookup": {
+   "ok": false,
+   "ms": 510,
+   "error": "NotFound: the page has no product data (JSON-LD) to read the price from"
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/checkout",
+  "marks_ms": {
+   "product_page": 1047,
+   "added": 9716,
+   "checkout_open": 13192,
+   "full_price": 26479,
+   "card_ready": 32743
+  },
+  "prices_cents": {
+   "subtotal": 699,
+   "shipping": 699,
+   "tax": 146,
+   "total": 1544
+  },
+  "payment_hosts": [
+   "web.squarecdn.com",
+   "web.squarecdn.com (card box)"
+  ],
+  "blocks": [
+   "403 xhr places.googleapis.com/$rpc/google.maps.places.v1.Places/Autoc"
+  ],
+  "notes": [
+   "clicked add to cart: 'ADD TO CART' at 9.7 s",
+   "clicked continue: 'CONTINUE' at 16.7 s",
+   "filled email at 17.9 s",
+   "clicked continue: 'CONTINUE' at 21.0 s",
+   "filled city,first,last,line1,phone,state,zip at 22.2 s",
+   "clicked continue: 'CONTINUE' at 29.4 s"
+  ],
+  "stopped": "",
+  "round": 1
+ },
+ {
+  "name": "deathwishcoffee",
+  "platform": "shopify",
+  "origin": "https://www.deathwishcoffee.com",
+  "when": "2026-12-11 00:52:19",
+  "pick": {
+   "url": "https://www.deathwishcoffee.com/products/bold-soul-scoop?variant=40191094718519",
+   "variant_id": "40191094718519",
+   "name": "Bold Soul Scoop",
+   "price_cents": 600
+  },
+  "lookup": {
+   "ok": true,
+   "route": "products.json",
+   "ms": 122,
+   "name": "Bold Soul Scoop",
+   "price_cents": 600
+  },
+  "route": "Shopify cart permalink with checkout prefill",
+  "final_path": "/checkouts/cn/hWNK8zH5qBJrvRk9iL0sx6sK/en-us",
+  "marks_ms": {
+   "checkout_open": 1869,
+   "form_ready": 2935,
+   "card_ready": 5655,
+   "full_price": 5907
+  },
+  "prices_cents": {
+   "subtotal": 600,
+   "shipping": 0,
+   "tax": 53,
+   "total": 653
+  },
+  "payment_hosts": [
+   "checkout.pci.shopifyinc.com",
+   "checkout.pci.shopifyinc.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [],
+  "stopped": "",
+  "round": 1
+ },
+ {
+  "name": "tentree",
+  "platform": "shopify",
+  "origin": "https://www.tentree.com",
+  "when": "2026-12-11 00:52:46",
+  "pick": {
+   "url": "https://www.tentree.com/products/womens-thong?variant=41607264567482",
+   "variant_id": "41607264567482",
+   "name": "The Everyday Thong",
+   "price_cents": 1200
+  },
+  "lookup": {
+   "ok": true,
+   "route": "products.json",
+   "ms": 541,
+   "name": "The Everyday Thong",
+   "price_cents": 1200
+  },
+  "route": "Shopify cart permalink with checkout prefill",
+  "final_path": "/checkouts/cn/hWNK8zK0St1IMg4ezeQdlS1Y/en-us",
+  "marks_ms": {
+   "checkout_open": 1843,
+   "form_ready": 3394,
+   "card_ready": 5018,
+   "full_price": 5910
+  },
+  "prices_cents": {
+   "subtotal": 1200,
+   "shipping": 750,
+   "tax": 1950,
+   "total": 1950
+  },
+  "payment_hosts": [
+   "checkout.pci.shopifyinc.com",
+   "checkout.pci.shopifyinc.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [
+   "prefill missed country"
+  ],
+  "stopped": "",
+  "round": 1
+ },
+ {
+  "name": "savannahbee",
+  "platform": "shopify",
+  "origin": "https://savannahbee.com",
+  "when": "2026-12-11 00:53:14",
+  "pick": {
+   "url": "https://savannahbee.com/products/savannah-bee-stickers?variant=44033578696928",
+   "variant_id": "44033578696928",
+   "name": "Savannah Bee Stickers",
+   "price_cents": 525
+  },
+  "lookup": {
+   "ok": true,
+   "route": "products.json",
+   "ms": 182,
+   "name": "Savannah Bee Stickers",
+   "price_cents": 525
+  },
+  "route": "Shopify cart permalink with checkout prefill",
+  "final_path": "/checkouts/cn/hWNK8zMtI6rhBxKf6xvcb80G/en-us",
+  "marks_ms": {
+   "checkout_open": 2185,
+   "form_ready": 3361,
+   "card_ready": 5605,
+   "full_price": 7866
+  },
+  "prices_cents": {
+   "subtotal": 525,
+   "shipping": 1246,
+   "tax": 188,
+   "total": 1959
+  },
+  "payment_hosts": [
+   "checkout.pci.shopifyinc.com",
+   "checkout.pci.shopifyinc.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [],
+  "stopped": "",
+  "round": 1
+ },
+ {
+  "name": "theartofshaving",
+  "platform": "shopify",
+  "origin": "https://www.theartofshaving.com",
+  "when": "2026-12-11 00:53:43",
+  "pick": {
+   "url": "https://www.theartofshaving.com/products/black-brush-stand?variant=59187673170001",
+   "variant_id": "59187673170001",
+   "name": "Black Brush Stand",
+   "price_cents": 1000
+  },
+  "lookup": {
+   "ok": true,
+   "route": "products.json",
+   "ms": 110,
+   "name": "Black Brush Stand",
+   "price_cents": 1000
+  },
+  "route": "Shopify cart permalink with checkout prefill",
+  "final_path": "/checkouts/cn/hWNK8zPv7bGoZdqQX4ju6Y1I/en-us",
+  "marks_ms": {
+   "checkout_open": 1786,
+   "form_ready": 2759,
+   "card_ready": 4171,
+   "full_price": 4399
+  },
+  "prices_cents": {
+   "subtotal": 1000,
+   "shipping": 0,
+   "total": 1000
+  },
+  "payment_hosts": [
+   "checkout.pci.shopifyinc.com",
+   "checkout.pci.shopifyinc.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [],
+  "stopped": "",
+  "round": 1
+ },
+ {
+  "name": "scrubdaddy",
+  "platform": "woocommerce",
+  "origin": "https://scrubdaddy.com",
+  "when": "2026-12-11 00:54:09",
+  "pick": {
+   "url": "https://scrubdaddy.com/product/microfiber-cloths/",
+   "slug": "microfiber-cloths",
+   "name": "Scrub Daddy Microfiber Cloths Reusable Cleaning Towels (2-Pack)",
+   "price_cents": 599
+  },
+  "lookup": {
+   "ok": true,
+   "route": "store-api",
+   "ms": 533,
+   "name": "Scrub Daddy Microfiber Cloths Reusable Cleaning Towels (2-Pack)",
+   "price_cents": 599
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/product/microfiber-cloths/",
+  "debug": {
+   "text_near_total": "scrubdaddy.com\nPerforming security verification\n\nJust a quick check. We're making sure you're a real visitor and not an automated bot. This usually takes a second or two.\n\nHaving trouble accessing the site? Need help?",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://scrubdaddy.com/product/microfiber-cloths/?__cf_chl_rt_tk=CvznwYxednTSkE1TuE6RRPCAx"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 114
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [
+   "403 document scrubdaddy.com/product/microfiber-cloths/"
+  ],
+  "notes": [],
+  "stopped": "product page answered 403",
+  "round": 1
+ },
+ {
+  "name": "offermanwoodshop",
+  "platform": "woocommerce",
+  "origin": "https://offermanwoodshop.com",
+  "when": "2026-12-11 00:54:31",
+  "pick": {
+   "url": "https://offermanwoodshop.com/store/kindlin/little-woodchucks-sticker-set",
+   "slug": "little-woodchucks-sticker-set",
+   "name": "LITTLE WOODCHUCKS sticker set",
+   "price_cents": 500
+  },
+  "lookup": {
+   "ok": false,
+   "ms": 0,
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/checkout/",
+  "debug": {
+   "text_near_total": "ia\nColorado\nConnecticut\nDelaware\nDistrict of Columbia\nFlorida\nGeorgia\nHawaii\nIdaho\nIllinois\nIndiana\nIowa\nKansas\nKentucky\nLouisiana\nMaine\nMaryland\nMassachusetts\nMichigan\nMinnesota\nMississippi\nMissouri\nMontana\nNebraska\nNevada\nNew Hampshire\nNew Jersey\nNew Mexico\nNew York\nNorth Carolina\nNorth Dakota\nOhio\nOklahoma\nOregon\nPennsylvania\nRhode Island\nSouth Carolina\nSouth Dakota\nTennessee\nTexas\nUtah\nVermont\nVirginia\nWashington\nWest Virginia\nWisconsin\nWyoming\nArmed Forces (AA)\nArmed Forces (AE)\nArmed Forces (AP)\nIllinois\n\nZIP Code\u00a0*\n\nPhone\u00a0(optional)\n\nYour order\nProduct\tSubtotal\nLITTLE WOODCHUCKS sticker set\u00a0 \u00d7\u00a01\t$5.00\nSubtotal\t$5.00\nShipment\t\nGround Advantage: $11.70\nPriority Mail Flate Rate: $15.00\n\nTotal\t$16.70\nCard\n+ 3\n\nYour personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our privacy policy.\n\nI am at least the age of majority in my state of residence, and I have read, understood, and agree to the terms and ",
+   "parsed": {
+    "subtotal": 500,
+    "total": 1670
+   },
+   "frames": [
+    {
+     "host": "js.stripe.com",
+     "name": "__privateStripeFrame5424",
+     "title": "Secure payment input frame",
+     "w": 392,
+     "h": 156
+    },
+    {
+     "host": "js.stripe.com",
+     "name": "__privateStripeFrame5423",
+     "title": "",
+     "w": 1280,
+     "h": 1
+    },
+    {
+     "host": "js.stripe.com",
+     "name": "__privateStripeMetricsController5420",
+     "title": "",
+     "w": 1280,
+     "h": 1
+    },
+    {
+     "host": "js.stripe.com",
+     "name": "hcaptcha-invisible",
+     "title": "",
+     "w": 1280,
+     "h": 1
+    }
+   ],
+   "frame_urls": [
+    "https://offermanwoodshop.com/checkout/",
+    "https://js.stripe.com/v3/controller-with-preconnect-947e74509d144f73e3038a5e21a6fd64.html#",
+    "https://js.stripe.com/v3/elements-inner-loader-ui-bbaf783c52dfe7fef690183e2e22e8b8.html#__",
+    "https://js.stripe.com/v3/elements-inner-accessory-target-67afc51b96af6e4419a3918741f62eec.",
+    "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html#url=https%3A%2F%2Fo",
+    "https://m.stripe.network/inner.html#url=https%3A%2F%2Foffermanwoodshop.com%2Fcheckout%2F&t",
+    "https://js.stripe.com/v3/hcaptcha-invisible-0ecce1c7bc9900965a40783330a9d4fa.html#debugMod",
+    "https://b.stripecdn.com/stripethirdparty-srv/assets/v38.5/HCaptchaInvisible.html?id=1d33ef",
+    "https://newassets.hcaptcha.com/captcha/v1/b6b44e85cc1eb53531ef9ca7730f920e5af63307/static/",
+    "https://newassets.hcaptcha.com/captcha/v1/b6b44e85cc1eb53531ef9ca7730f920e5af63307/static/",
+    "https://newassets.hcaptcha.com/captcha/v1/b6b44e85cc1eb53531ef9ca7730f920e5af63307/static/",
+    "https://newassets.hcaptcha.com/captcha/v1/b6b44e85cc1eb53531ef9ca7730f920e5af63307/static/"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 1734,
+   "store_api_cart": 4829,
+   "store_api_full_price": 4829,
+   "checkout_open": 5732,
+   "card_ready": 8246
+  },
+  "prices_cents": {
+   "subtotal": 500,
+   "total": 1670
+  },
+  "payment_hosts": [
+   "js.stripe.com",
+   "js.stripe.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 368ms, /products 200 459ms, /cart/add-item 201 518ms, /cart/update-customer 200 1556ms",
+   "store api totals: {'items': 500, 'shipping': 1170, 'tax': 0, 'total': 1670} rates=2",
+   "checkout: classic form.checkout"
+  ],
+  "stopped": "no full price read",
+  "round": 1
+ },
+ {
+  "name": "lamarzoccousa",
+  "platform": "woocommerce",
+  "origin": "https://lamarzoccousa.com",
+  "when": "2026-12-11 00:56:23",
+  "pick": {
+   "error": "no cheap simple product in the store api"
+  },
+  "stopped": "couldn't pick a product: no cheap simple product in the store api",
+  "round": 1
+ },
+ {
+  "name": "vanleeuwenicecream",
+  "platform": "woocommerce",
+  "origin": "https://vanleeuwenicecream.com",
+  "when": "2026-12-11 00:56:44",
+  "pick": {
+   "url": "https://vanleeuwenicecream.com/product/vegan-vanilla-bean/",
+   "slug": "vegan-vanilla-bean",
+   "name": "Vegan Vanilla Bean",
+   "price_cents": 1200
+  },
+  "lookup": {
+   "ok": true,
+   "route": "store-api",
+   "ms": 392,
+   "name": "Vegan Vanilla Bean",
+   "price_cents": 1200
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/product/vegan-vanilla-bean/",
+  "debug": {
+   "text_near_total": "Press Alt+1 for screen-reader mode, Alt+0 to cancel\nAccessibility Screen-Reader Guide, Feedback, and Issue Reporting | New window\n\nGET 15% OFF YOUR PINT PURCHASE WITH CODE PINTMAS15 'TIL 12/13. MINIMUM 5 PINT PURCHASE.\n\nSkip to the content\nICE CREAM\nExpand Ice Cream Menu List with 3 items.\nVEGAN ICE",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "vanleeuwenicecream.com",
+     "name": "",
+     "title": "",
+     "w": 1,
+     "h": 1
+    },
+    {
+     "host": "vanleeuwenicecream.com",
+     "name": "",
+     "title": "",
+     "w": 300,
+     "h": 150
+    }
+   ],
+   "frame_urls": [
+    "https://vanleeuwenicecream.com/product/vegan-vanilla-bean/",
+    "about:blank",
+    "about:srcdoc"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 1012,
+   "store_api_cart": 2563
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 645ms, /products 200 367ms, /cart/add-item 400 374ms"
+  ],
+  "stopped": "store api: add-item 400 {\"code\":\"woocommerce_rest_add_to_cart_error\",\"message\":\"This product is protected and cannot be purchased.\",\"data\":{\"status\":400}}",
+  "round": 1
+ },
+ {
+  "name": "zumiez",
+  "platform": "magento",
+  "origin": "https://www.zumiez.com",
+  "when": "2026-12-11 00:57:09",
+  "pick": {
+   "url": "https://www.zumiez.com/strike-gently-sword-kitten-sticker.html"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 1215,
+   "name": "Strike Gently Sword Kitten Sticker",
+   "price_cents": 495
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/strike-gently-sword-kitten-sticker.html",
+  "debug": {
+   "text_near_total": "SKIP TO MAIN CONTENT\n\nFree Shipping on Orders Over $69.94 \u00bb\n\nGift Guide: Find The Perfect Gift \u00bb\n\nGet a Gift Card \u00bb\n\n$20 Men's Tees When You Buy 2 or More \u00bb\n\nShop Hoodies, Starting at $35 \u00bb\n\nSelect Your Store\nImage not found\nSearch for products and brands. Autocomplete is available. Begin typing to ",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "www.google.com",
+     "name": "a-bofhj3bm65qb",
+     "title": "reCAPTCHA",
+     "w": 256,
+     "h": 60
+    }
+   ],
+   "frame_urls": [
+    "https://www.zumiez.com/strike-gently-sword-kitten-sticker.html",
+    "https://services.sdiapi.com/reporter/1.1.0.1/reporter.html",
+    "about:blank",
+    "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LcpfjUoAAAAAMe59pN8Oc2fIR1VhNYs",
+    "about:blank",
+    "about:blank"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 536
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [],
+  "stopped": "no Add to cart button found",
+  "round": 1
+ },
+ {
+  "name": "shopnotworkrelated",
+  "platform": "squarespace",
+  "origin": "https://www.shopnotworkrelated.com",
+  "when": "2026-12-11 00:57:44",
+  "pick": {
+   "url": "https://www.shopnotworkrelated.com/shop/p/hand-towel",
+   "name": "Lattice Hand Towel - Lt Blue/Brown",
+   "price_cents": 2800
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 43,
+   "name": "Lattice Hand Towel - Lt Blue/Brown \u2014 Not Work Related \u2014 Handmade Ceramics!",
+   "price_cents": 2800
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/shop/p/hand-towel",
+  "debug": {
+   "text_near_total": "SOLD OUT!! TYSM! (except a few towels, buy them!) More next year\u2014Sign up here to shop!\n\nSkip To Content\nSHOP\nSECONDS\nCLASSES\nABOUT\nCONTACT\n0\nImage 1 of 3\nImage 2 of 3\nImage 3 of 3\nLattice Hand Towel - Lt Blue/Brown\n$28.00\n\nMade in USA towels, produced in South Carolina. \n100% cotton.\n\nSize: 16\u00d724\u201d\n\n",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "js.stripe.com",
+     "name": "__privateStripeController6351",
+     "title": "",
+     "w": 1280,
+     "h": 1
+    },
+    {
+     "host": "js.stripe.com",
+     "name": "__privateStripeMetricsController6350",
+     "title": "",
+     "w": 1280,
+     "h": 1
+    }
+   ],
+   "frame_urls": [
+    "https://www.shopnotworkrelated.com/shop/p/hand-towel",
+    "https://js.stripe.com/v3/controller-with-preconnect-947e74509d144f73e3038a5e21a6fd64.html#",
+    "https://js.stripe.com/v3/elements-inner-payment-method-messaging-2e3689a531b10c3d4d1de3ff8",
+    "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html#url=https%3A%2F%2Fw",
+    "https://m.stripe.network/inner.html#url=https%3A%2F%2Fwww.shopnotworkrelated.com%2Fshop%2F"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 695
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [],
+  "stopped": "no Add to cart button found",
+  "round": 1
+ },
+ {
+  "name": "hydrascapestickers",
+  "platform": "wix",
+  "origin": "https://www.hydrascapestickers.com",
+  "when": "2026-12-11 00:58:18",
+  "pick": {
+   "url": "https://www.hydrascapestickers.com/product-page/grand-canyon-miniscape"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 342,
+   "name": "Grand Canyon National Park Miniscape Sticker",
+   "price_cents": 749
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/product-page/grand-canyon-miniscape",
+  "debug": {
+   "text_near_total": "Skip to Main Content\n\nHOLIDAY SALE\u00a0 \u00b7\u00a0 25% OFF EVERYTHING\n\nDEC 8-15 | Use code: HYDRAHOLIDAY26\n\nSHOP\nARTIST COLLABS\nNTL PARKS\nSALE\nINSTRUCTIONS\n0\nGrand Canyon National Park Miniscape Sticker\nImage not found\nGrand Canyon National Park Miniscape Sticker\nImage not found\nGrand Canyon National Park Minis",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://www.hydrascapestickers.com/product-page/grand-canyon-miniscape"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 751,
+   "added": 1081,
+   "checkout_open": 3098
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "clicked add to cart: 'Add to Cart' at 1.1 s"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 1
+ },
+ {
+  "name": "upliftdesk",
+  "platform": "custom",
+  "origin": "https://www.upliftdesk.com",
+  "when": "2026-12-11 01:00:09",
+  "pick": {
+   "url": "https://www.upliftdesk.com/en/duomount-power-strip/"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 3422,
+   "name": "DuoMount Power Strip by UPLIFT Desk",
+   "price_cents": 7900
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/session-sync",
+  "debug": {
+   "text_near_total": "Rejected.",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://checkout.upliftdesk.com/session-sync?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiJ9.eyJp"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 1604,
+   "added": 2996,
+   "checkout_open": 5009
+  },
+  "prices_cents": {
+   "shipping": 0
+  },
+  "payment_hosts": [],
+  "blocks": [
+   "403 document checkout.upliftdesk.com/session-sync"
+  ],
+  "notes": [
+   "chose 1 product option(s)",
+   "clicked add to cart: 'Add to cart' at 3.0 s",
+   "clicked to checkout: 'CHECKOUT' at 8.8 s"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 1
+ },
+ {
+  "name": "nalgene",
+  "platform": "woocommerce",
+  "origin": "https://nalgene.com",
+  "when": "2026-12-11 01:07:46",
+  "pick": {
+   "url": "https://nalgene.com/product/gene-the-nalgene-sticker/",
+   "slug": "gene-the-nalgene-sticker",
+   "name": "Gene The Nalgene Sticker",
+   "price_cents": 500
+  },
+  "lookup": {
+   "ok": true,
+   "route": "store-api",
+   "ms": 3714,
+   "name": "Gene The Nalgene Sticker",
+   "price_cents": 500
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/checkout/",
+  "debug": {
+   "text_near_total": "Accessibility Screen-Reader Guide, Feedback, and Issue Reporting | New window\n1-844-NALGENE (625-4363)\nHOW WOULD YOU LIKE TO CHECKOUT?\nSign in with your account\n\nHi again, please sign in to proceed with your account.\n\nUsername or email\u00a0*\n\nPassword\u00a0*\n\n\n\n\n Remember me\nLost your password?\n\nLogin\n\nConti",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "nalgene.com",
+     "name": "",
+     "title": "",
+     "w": 300,
+     "h": 150
+    }
+   ],
+   "frame_urls": [
+    "https://nalgene.com/checkout/",
+    "https://pay.google.com/gp/p/ui/payframe?origin=https%3A%2F%2Fnalgene.com&mid=&expids=10689",
+    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/av0/rch/zep66",
+    "about:srcdoc",
+    "about:blank",
+    "https://c.paypal.com/v1/r/d/i?js_src=https://c.paypal.com/da/r/fb.js",
+    "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/f/av0/rch/0qb9a",
+    "https://www.paypal.com/web-sdk/v6.72.6/pixel#origin=https://nalgene.com&page-session-id=43",
+    "about:blank",
+    "about:blank",
+    "https://flex.cybersource.com/microform/bundle/v2.12.1/iframe.html?keyId=03xiayPeBJF2Cad4ZJ",
+    "https://flex.cybersource.com/microform/bundle/v2.12.1/iframe.html?keyId=03xiayPeBJF2Cad4ZJ"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 500,
+   "store_api_cart": 15806,
+   "store_api_full_price": 15806,
+   "checkout_open": 21829
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 3768ms, /products 200 3617ms, /cart/add-item 201 3903ms, /cart/update-customer 200 3937ms",
+   "store api totals: {'items': 500, 'shipping': 1000, 'tax': 51, 'total': 1551} rates=2",
+   "checkout: classic form.checkout",
+   "switched payment method to credit card\n\t\t\t\t\t\t\t\t\t\t\t\t\t cybersource_cr"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 2
+ },
+ {
+  "name": "offermanwoodshop",
+  "platform": "woocommerce",
+  "origin": "https://offermanwoodshop.com",
+  "when": "2026-12-11 01:09:48",
+  "pick": {
+   "url": "https://offermanwoodshop.com/store/kindlin/little-woodchucks-sticker-set",
+   "slug": "little-woodchucks-sticker-set",
+   "name": "LITTLE WOODCHUCKS sticker set",
+   "price_cents": 500
+  },
+  "lookup": {
+   "ok": false,
+   "ms": 0,
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/checkout/",
+  "marks_ms": {
+   "product_page": 1309,
+   "store_api_cart": 3159,
+   "store_api_full_price": 3159,
+   "checkout_open": 4792,
+   "full_price": 5654,
+   "card_frame_visible": 6898,
+   "card_ready": 6923
+  },
+  "prices_cents": {
+   "subtotal": 500,
+   "shipping": 1170,
+   "total": 1670
+  },
+  "payment_hosts": [
+   "js.stripe.com",
+   "js.stripe.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 399ms, /products 200 400ms, /cart/add-item 201 528ms, /cart/update-customer 200 441ms",
+   "store api totals: {'items': 500, 'shipping': 1170, 'tax': 0, 'total': 1670} rates=2",
+   "checkout: classic form.checkout"
+  ],
+  "stopped": "",
+  "round": 2
+ },
+ {
+  "name": "lamarzoccousa",
+  "platform": "woocommerce",
+  "origin": "https://lamarzoccousa.com",
+  "when": "2026-12-11 01:10:17",
+  "pick": {
+   "error": "no cheap simple product in the store api"
+  },
+  "stopped": "couldn't pick a product: no cheap simple product in the store api",
+  "round": 2
+ },
+ {
+  "name": "zumiez",
+  "platform": "magento",
+  "origin": "https://www.zumiez.com",
+  "when": "2026-12-11 01:10:38",
+  "pick": {
+   "url": "https://www.zumiez.com/strike-gently-sword-kitten-sticker.html"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 1103,
+   "name": "Strike Gently Sword Kitten Sticker",
+   "price_cents": 495
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/strike-gently-sword-kitten-sticker.html",
+  "debug": {
+   "text_near_total": "SKIP TO MAIN CONTENT\n\nFree Shipping on Orders Over $69.94 \u00bb\n\nGift Guide: Find The Perfect Gift \u00bb\n\nGet a Gift Card \u00bb\n\n$20 Men's Tees When You Buy 2 or More \u00bb\n\nShop Hoodies, Starting at $35 \u00bb\n\nSelect Your Store\nImage not found\nSearch for products and brands. Autocomplete is available. Begin typing to ",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "www.google.com",
+     "name": "a-hiss1dsjw7tk",
+     "title": "reCAPTCHA",
+     "w": 256,
+     "h": 60
+    }
+   ],
+   "frame_urls": [
+    "https://www.zumiez.com/strike-gently-sword-kitten-sticker.html",
+    "https://services.sdiapi.com/reporter/1.1.0.1/reporter.html",
+    "about:blank",
+    "https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LcpfjUoAAAAAMe59pN8Oc2fIR1VhNYs",
+    "about:blank",
+    "about:blank"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 291
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [],
+  "stopped": "no Add to cart button found",
+  "round": 2
+ },
+ {
+  "name": "thefancyfriend",
+  "platform": "squarespace",
+  "origin": "https://thefancyfriend.com",
+  "when": "2026-12-11 01:11:13",
+  "pick": {
+   "error": "shop?format=json 404"
+  },
+  "stopped": "couldn't pick a product: shop?format=json 404",
+  "round": 2
+ },
+ {
+  "name": "hydrascapestickers",
+  "platform": "wix",
+  "origin": "https://www.hydrascapestickers.com",
+  "when": "2026-12-11 01:11:33",
+  "pick": {
+   "url": "https://www.hydrascapestickers.com/product-page/grand-canyon-miniscape"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 175,
+   "name": "Grand Canyon National Park Miniscape Sticker",
+   "price_cents": 749
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/cart-page",
+  "debug": {
+   "text_near_total": "ERROR: PAGE NOT FOUND\n404\nThis page isn\u2019t available.\nGo to Homepage",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://www.hydrascapestickers.com/cart-page"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 949,
+   "added": 1431,
+   "cart_page": 3863,
+   "checkout_open": 24067
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "clicked add to cart: 'Add to Cart' at 1.4 s"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 2
+ },
+ {
+  "name": "eephusleague",
+  "platform": "woocommerce",
+  "origin": "https://eephusleague.com",
+  "when": "2026-12-11 01:14:19",
+  "pick": {
+   "url": "https://eephusleague.com/product/the-halfliner/",
+   "slug": "the-halfliner",
+   "name": "The Halfliner",
+   "price_cents": 3000
+  },
+  "lookup": {
+   "ok": true,
+   "route": "store-api",
+   "ms": 230,
+   "name": "The Halfliner",
+   "price_cents": 3000
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/checkout/",
+  "debug": {
+   "text_near_total": "M\nO\nR\nE\n\nTHE STORE\nCART\nBILLING DETAILS\n\nFIRST NAME\u00a0*\n\nLAST NAME\u00a0*\n\nCOMPANY NAME\u00a0(OPTIONAL)\n\nCOUNTRY / REGION\u00a0*\nSelect a country / region\u2026\nCanada\nUnited States (US)\n\nSTREET ADDRESS\u00a0*\n\nAPARTMENT, SUITE, UNIT, ETC.\u00a0(OPTIONAL)\n\nTOWN / CITY\u00a0*\n\nSTATE\u00a0*\nSelect an option\u2026\nAlabama\nAlaska\nArizona\nArkansas\nCa",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://eephusleague.com/checkout/"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 1752,
+   "store_api_cart": 3338,
+   "store_api_full_price": 3338,
+   "checkout_open": 3783
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 309ms, /products 200 243ms, /cart/add-item 201 318ms, /cart/update-customer 200 647ms",
+   "store api totals: {'items': 30, 'shipping': 8, 'tax': 0, 'total': 38} rates=1",
+   "checkout: classic form.checkout"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 3
+ },
+ {
+  "name": "greenmountaingrills",
+  "platform": "woocommerce",
+  "origin": "https://www.greenmountaingrills.com",
+  "when": "2026-12-11 01:16:10",
+  "pick": {
+   "url": "https://www.greenmountaingrills.com/products/hopper-lid-dc-trek/",
+   "slug": "hopper-lid-dc-trek",
+   "name": "Hopper Lid &#8211; DC/Trek",
+   "price_cents": 574
+  },
+  "lookup": {
+   "ok": true,
+   "route": "store-api",
+   "ms": 1084,
+   "name": "Hopper Lid \u2013 DC/Trek",
+   "price_cents": 574
+  },
+  "route": "product page, in-page Store API cart + customer, then /checkout/",
+  "final_path": "/checkout/",
+  "marks_ms": {
+   "product_page": 1872,
+   "store_api_cart": 15245,
+   "store_api_full_price": 15245,
+   "checkout_open": 16840,
+   "card_ready": 17058,
+   "full_price": 17240
+  },
+  "prices_cents": {
+   "subtotal": 574,
+   "shipping": 1354,
+   "tax": 40,
+   "total": 1968
+  },
+  "payment_hosts": [
+   "card box in the store's own page"
+  ],
+  "blocks": [],
+  "notes": [
+   "store api: /cart 200 923ms, /products 200 1112ms, /cart/add-item 201 1207ms, /cart/update-customer 200 10077ms",
+   "store api totals: {'items': 574, 'shipping': 1354, 'tax': 40, 'total': 1968} rates=7",
+   "checkout: classic form.checkout"
+  ],
+  "stopped": "",
+  "round": 3
+ },
+ {
+  "name": "bettylupaperie",
+  "platform": "squarespace",
+  "origin": "https://www.bettylupaperie.com",
+  "when": "2026-12-11 01:16:51",
+  "pick": {
+   "url": "https://www.bettylupaperie.com/embellishments/p/wedding-detail-cards"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 465,
+   "name": "Wedding Invitation Detail Cards \u2014 Betty Lu Paperie",
+   "price_cents": 18800
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/cart",
+  "debug": {
+   "text_near_total": "SKIP TO CONTENT\nShop\nExperience\nFAQs\nEducation\n0\nSTART HERE\nShopping Cart\n\nYou have nothing in your shopping cart.\n\nCONTINUE SHOPPING\nSHOP\n\nShop by Collection\nShop Invitations\nShop Guestbooks and Vow Books\n\nINFO\n\nAbout Betty Lu Paperie\nContact\nTerms & Conditions\n\nOTHER\n\nPrivacy Policy\n\nCOPYRIGHT BET",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://www.bettylupaperie.com/cart"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 738,
+   "added": 927,
+   "cart_page": 3523,
+   "checkout_open": 23732
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "chose 3 product option(s)",
+   "clicked add to cart: 'ADD TO CART' at 0.9 s"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 3
+ },
+ {
+  "name": "houseofsuppliez",
+  "platform": "wix",
+  "origin": "https://www.houseofsuppliez.com",
+  "when": "2026-12-11 01:18:45",
+  "pick": {
+   "url": "https://www.houseofsuppliez.com/product-page/acrylic-powder-20"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 348,
+   "name": "Acrylic Powder - 20",
+   "price_cents": 1500
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/cart-page",
+  "debug": {
+   "text_near_total": "Skip to Main Content\n\n\ud83d\udc85\u00a0New Classes Added | Enroll Now\n\nLog In\n0\n\nHome\n\nGlam Rewards\n\nShop\n\nMonthly Boxes\n\nAcademy\n\nVideos\n\nOnline Courses\n\nMy cart\nCart is empty\nContinue Browsing\n\nShop All\n\nAcademy\n\nClasses\n\nSubscriptions\n\nAbout Us\n\nContact Us\n\n5007 W. Pico Blvd\n\nLos Angeles, CA 90019\n\n(562) 777-42",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "engage.wixapps.net",
+     "name": "",
+     "title": "Wix Chat",
+     "w": 230,
+     "h": 86
+    }
+   ],
+   "frame_urls": [
+    "https://www.houseofsuppliez.com/cart-page",
+    "https://engage.wixapps.net/chat-widget-server/renderChatWidget/index?pageId=masterPage&com"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 308,
+   "added": 598,
+   "cart_page": 13805,
+   "checkout_open": 34253
+  },
+  "prices_cents": {},
+  "payment_hosts": [
+   "engage.wixapps.net"
+  ],
+  "blocks": [],
+  "notes": [
+   "clicked add to cart: 'Add to Cart' at 0.6 s"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 3
+ },
+ {
+  "name": "anchorandcrew",
+  "platform": "bigcommerce",
+  "origin": "https://www.anchorandcrew.com",
+  "when": "2026-12-11 01:20:39",
+  "pick": {
+   "url": "https://www.anchorandcrew.com/exotic-leaves-pattern-recycled-fabric-hockey-jersey-83/"
+  },
+  "lookup": {
+   "ok": false,
+   "ms": 473,
+   "error": "NotFound: the page has no product data (JSON-LD) to read the price from"
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/checkout",
+  "debug": {
+   "text_near_total": "Checkout\nEMAIL\nec-survey@example.com\nEDIT\nSHIPPING\n\nJordan Avery\n\n3125550142\n\n233 S Wacker Dr\n\nChicago, Illinois, 60606 / United States\n\nIntl. Shipping (Available FREE On \u00a350.00 Spend)\u00a35.00\nEDIT\nBILLING\n\nJordan Avery\n\n3125550142\n\n233 S Wacker Dr\n\nChicago, Illinois, 60606 / United States\n\nEDIT\nPAYMEN",
+   "parsed": {},
+   "frames": [
+    {
+     "host": "web.squarecdn.com",
+     "name": "single-card-219778ce-10d5-1345-4805-02b2ee26eb34",
+     "title": "Secure Credit Card Form",
+     "w": 590,
+     "h": 48
+    }
+   ],
+   "frame_urls": [
+    "https://www.anchorandcrew.com/checkout",
+    "https://pay.google.com/gp/p/ui/payframe?origin=https%3A%2F%2Fwww.anchorandcrew.com&mid=&ex",
+    "https://web.squarecdn.com/1.87.4/main-iframe.html?applicationId=sq0idp-d8gfth-bDqGFqU2agPu",
+    "https://web.squarecdn.com/1.87.4/single-card-element-iframe.html"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 989,
+   "added": 1731,
+   "checkout_open": 4622,
+   "card_frame_visible": 20448,
+   "card_ready": 20461
+  },
+  "prices_cents": {
+   "shipping": 0
+  },
+  "payment_hosts": [
+   "web.squarecdn.com",
+   "web.squarecdn.com (card box)"
+  ],
+  "blocks": [],
+  "notes": [
+   "chose 2 product option(s)",
+   "clicked add to cart: 'Add to Cart' at 1.7 s",
+   "clicked continue: 'CONTINUE' at 8.0 s",
+   "filled email at 9.2 s",
+   "clicked continue: 'CONTINUE' at 12.3 s",
+   "filled city,first,last,line1,phone,state,zip at 13.6 s",
+   "clicked continue: 'CONTINUE' at 16.8 s"
+  ],
+  "stopped": "no full price read",
+  "round": 3
+ },
+ {
+  "name": "littleclayland",
+  "platform": "squarespace",
+  "origin": "https://www.littleclayland.com",
+  "when": "2026-12-11 01:23:04",
+  "pick": {
+   "error": "no cheap product in shop?format=json"
+  },
+  "stopped": "couldn't pick a product: no cheap product in shop?format=json",
+  "round": 4
+ },
+ {
+  "name": "papierpatate",
+  "platform": "wix",
+  "origin": "https://www.papierpatate.com",
+  "when": "2026-12-11 01:23:25",
+  "pick": {
+   "url": "https://www.papierpatate.com/product-page/midi-lemon-sticker"
+  },
+  "lookup": {
+   "ok": true,
+   "route": "json-ld",
+   "ms": 1187,
+   "name": "Midi Lemon Sticker",
+   "price_cents": 2400
+  },
+  "route": "Tier 2 walk: product page, Add to cart, checkout, fill, Continue",
+  "final_path": "/cart-page",
+  "debug": {
+   "text_near_total": "Skip to Main Content\nEUR (\u20ac)\n0\nMy cart\nCart is empty\nContinue Browsing\n\nGet in touch\u00a0\n\nHi@papierpatate.com\n\nShop Cards\n\nShop Stickers\n\nCustom design\n\nAbout Us\n\nSpotlight\n\nContact Us\n\nShipping & Returns\n\nOur Policy\u00a0\n\nFAQ\n\nFacebook\n\nInstagram\n\nALL RIGHTS RESERVED \u00a9 \u00a0PAPIER PATATE\u00a0\n\nWith your consent, ",
+   "parsed": {},
+   "frames": [],
+   "frame_urls": [
+    "https://www.papierpatate.com/cart-page"
+   ]
+  },
+  "marks_ms": {
+   "product_page": 280,
+   "page_loaded": 555,
+   "added": 630,
+   "cart_page": 13784,
+   "checkout_open": 34008
+  },
+  "prices_cents": {},
+  "payment_hosts": [],
+  "blocks": [],
+  "notes": [
+   "clicked add to cart: 'Add To Cart' at 0.6 s"
+  ],
+  "stopped": "card fields not seen and no full price",
+  "round": 4
+ }
+]

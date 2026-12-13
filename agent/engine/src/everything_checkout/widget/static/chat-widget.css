@@ -1,0 +1,14 @@
+/* The in-chat checkout (widget/mcp_widget.py): the demo widget in a chat reply, as the approved mockup
+   (ec-chat-widget.html): square edges, a header "Everything Checkout · Dry run", no drag handle, no live view,
+   no product link row, no product picture (the host's CSP allows only our own domain). */
+html:root[data-ec-chat]{--radius:0px}
+html[data-ec-chat] body{overflow:visible;background:transparent;height:auto}
+html[data-ec-chat] #w{position:static!important;left:auto!important;top:auto!important;width:100%;box-shadow:none;touch-action:auto}
+html[data-ec-chat] #h{display:none}
+html[data-ec-chat] #pic{display:none!important}
+html[data-ec-chat] #nopic{display:block!important;border-radius:0}
+html[data-ec-chat] #wh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font:500 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+html[data-ec-chat] #wh b{color:var(--ink);font-weight:500}
+html[data-ec-chat] #wh .dry{display:inline-flex;align-items:center;gap:6px}
+html[data-ec-chat] #wh .dry i{width:7px;height:7px;border-radius:50%;background:#1a7f37}
+html[data-ec-chat] #watch-slot,html[data-ec-chat] #handoff-slot,html[data-ec-chat] #report{display:none!important}

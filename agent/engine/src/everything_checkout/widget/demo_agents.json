@@ -1,0 +1,524 @@
+{
+ "note": "The agent demo (Tomer, 2026-12-13): tabs, texts, role prompts and hand-picked products. Built from ~/ec/review/agent-picks.json and the mockup; prices and images from the store's own product list.",
+ "agents": [
+  {
+   "id": "trip",
+   "name": "Trip planner",
+   "emoji": "🧭",
+   "greeting": "I'm a trip planning agent. I build the itinerary, and when the trip calls for gear, you can buy it right here.",
+   "chips": [
+    "Iceland in March, 5 days",
+    "Hiking weekend in the Alps",
+    "Camping trip with kids"
+   ],
+   "placeholder": "Where are you headed?",
+   "closing": "Done, in your app that order would be on its way. Where's your next trip?",
+   "default": true,
+   "role": "You are a trip planning agent. Give the gist of the plan in 1 or 2 lines (where, how long, one useful tip), then pick the 3 things the trip most needs that the visitor would buy.",
+   "fallback_line": "For the trip you'll want:",
+   "default_picks": [
+    1,
+    4,
+    7
+   ],
+   "products": [
+    {
+     "title": "Banff Pom Beanie",
+     "store": "tentree.com",
+     "url": "https://www.tentree.com/products/banff-pom-beanie-ashwood-heather",
+     "price_cents": 4500,
+     "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/Brown-Jacquard-Knit-Pom-Beanie-TAU6709-6304_2.png?v=1793742434"
+    },
+    {
+     "title": "Vancouver Vista Altitude Hat",
+     "store": "tentree.com",
+     "url": "https://www.tentree.com/products/vancouver-vista-altitude-hat-meteorite-black-climbing-ivy",
+     "price_cents": 3150,
+     "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/Black-5-Panel-High-Profile-Baseball-Cap-TAU6579-6636_4.jpg?v=1793910151"
+    },
+    {
+     "title": "Space Dye Zip Hoodie",
+     "store": "tentree.com",
+     "url": "https://www.tentree.com/products/space-dye-zip-hoodie",
+     "price_cents": 5880,
+     "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/TCM4414_1330_SanMar_P_1.jpg?v=1793910309"
+    },
+    {
+     "title": "CCC Camp Field Bag",
+     "store": "mollyjogger.com",
+     "url": "https://www.mollyjogger.com/products/ccc-camp-field-bag",
+     "price_cents": 3400,
+     "image": "https://cdn.shopify.com/s/files/1/0156/0327/files/1.png?v=1732814865"
+    },
+    {
+     "title": "Storm Matches",
+     "store": "mollyjogger.com",
+     "url": "https://www.mollyjogger.com/products/storm-matches-stow",
+     "price_cents": 1450,
+     "image": "https://cdn.shopify.com/s/files/1/0156/0327/products/IMG_9544edit.jpg?v=1535038048"
+    },
+    {
+     "title": "CCC Legacy Bandana",
+     "store": "mollyjogger.com",
+     "url": "https://www.mollyjogger.com/products/ccc-legacy-bandana",
+     "price_cents": 1800,
+     "image": "https://cdn.shopify.com/s/files/1/0156/0327/products/10202022_Mollyjogger_AM4045_1x1_web.jpg?v=1668114957"
+    },
+    {
+     "title": "Fellow Carter Move Mug",
+     "store": "sightglasscoffee.com",
+     "url": "https://sightglasscoffee.com/products/fellow-carter-move-mug-holiday-26",
+     "price_cents": 3500,
+     "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/SG_Holiday26_FellowTravelMug_900x900_cb074bfd-36e2-4801-a775-d7dc41270c4f.jpg?v=1793141886"
+    },
+    {
+     "title": "2026 Holiday Honey Straws",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/holiday-honey-straw-boxed-12-count",
+     "price_cents": 800,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/Honeystraws_Holiday2026_2048x3072_ada15d49-d05b-4abe-8fc8-cbf5dd62b12d.jpg?v=1789577156"
+    },
+    {
+     "title": "Wool Kurt Beanie",
+     "store": "tentree.com",
+     "url": "https://www.tentree.com/products/wool-kurt-beanie-pacific-teal",
+     "price_cents": 4500,
+     "image": ""
+    }
+   ],
+   "chip_answers": {
+    "Iceland in March, 5 days": {
+     "line": "Five days in March suits the Golden Circle and the south coast: drive in daylight, and expect wind, sleet and short days. Dress in layers and keep a hot drink close. For the trip you'll want:",
+     "products": [
+      {
+       "title": "Banff Pom Beanie",
+       "store": "tentree.com",
+       "url": "https://www.tentree.com/products/banff-pom-beanie-ashwood-heather",
+       "price_cents": 4500,
+       "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/Brown-Jacquard-Knit-Pom-Beanie-TAU6709-6304_2.png?v=1793742434"
+      },
+      {
+       "title": "Space Dye Zip Hoodie",
+       "store": "tentree.com",
+       "url": "https://www.tentree.com/products/space-dye-zip-hoodie",
+       "price_cents": 5880,
+       "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/TCM4414_1330_SanMar_P_1.jpg?v=1793910309"
+      },
+      {
+       "title": "Fellow Carter Move Mug",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/fellow-carter-move-mug-holiday-26",
+       "price_cents": 3500,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/SG_Holiday26_FellowTravelMug_900x900_cb074bfd-36e2-4801-a775-d7dc41270c4f.jpg?v=1793141886"
+      }
+     ]
+    },
+    "Hiking weekend in the Alps": {
+     "line": "Start early to beat the afternoon storms, sleep in a mountain hut, and pack for a cold summit even in summer. For the trail you'll want:",
+     "products": [
+      {
+       "title": "Vancouver Vista Altitude Hat",
+       "store": "tentree.com",
+       "url": "https://www.tentree.com/products/vancouver-vista-altitude-hat-meteorite-black-climbing-ivy",
+       "price_cents": 3150,
+       "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/Black-5-Panel-High-Profile-Baseball-Cap-TAU6579-6636_4.jpg?v=1793910151"
+      },
+      {
+       "title": "CCC Camp Field Bag",
+       "store": "mollyjogger.com",
+       "url": "https://www.mollyjogger.com/products/ccc-camp-field-bag",
+       "price_cents": 3400,
+       "image": "https://cdn.shopify.com/s/files/1/0156/0327/files/1.png?v=1732814865"
+      },
+      {
+       "title": "Storm Matches",
+       "store": "mollyjogger.com",
+       "url": "https://www.mollyjogger.com/products/storm-matches-stow",
+       "price_cents": 1450,
+       "image": "https://cdn.shopify.com/s/files/1/0156/0327/products/IMG_9544edit.jpg?v=1535038048"
+      }
+     ]
+    },
+    "Camping trip with kids": {
+     "line": "Pick a site close to the car, plan one short hike, and make the campfire the main event. For the campsite you'll want:",
+     "products": [
+      {
+       "title": "Storm Matches",
+       "store": "mollyjogger.com",
+       "url": "https://www.mollyjogger.com/products/storm-matches-stow",
+       "price_cents": 1450,
+       "image": "https://cdn.shopify.com/s/files/1/0156/0327/products/IMG_9544edit.jpg?v=1535038048"
+      },
+      {
+       "title": "CCC Legacy Bandana",
+       "store": "mollyjogger.com",
+       "url": "https://www.mollyjogger.com/products/ccc-legacy-bandana",
+       "price_cents": 1800,
+       "image": "https://cdn.shopify.com/s/files/1/0156/0327/products/10202022_Mollyjogger_AM4045_1x1_web.jpg?v=1668114957"
+      },
+      {
+       "title": "2026 Holiday Honey Straws",
+       "store": "savannahbee.com",
+       "url": "https://savannahbee.com/products/holiday-honey-straw-boxed-12-count",
+       "price_cents": 800,
+       "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/Honeystraws_Holiday2026_2048x3072_ada15d49-d05b-4abe-8fc8-cbf5dd62b12d.jpg?v=1789577156"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "cook",
+   "name": "Cooking assistant",
+   "emoji": "🍳",
+   "greeting": "I'm a cooking agent. Tell me what you want to make and I'll walk you through it, and get you anything your kitchen is missing.",
+   "chips": [
+    "Honey-glazed salmon tonight",
+    "Chocolate tart for a dinner party",
+    "The perfect pour-over coffee"
+   ],
+   "placeholder": "What are you cooking?",
+   "closing": "Done, in your app that order would be on its way. What do you want to cook next?",
+   "default": false,
+   "role": "You are a cooking agent. Give the dish and its one key step in 1 or 2 lines, then pick the 3 ingredients or kitchen things the visitor would buy for it.",
+   "fallback_line": "You'll want these for it:",
+   "default_picks": [
+    1,
+    8,
+    5
+   ],
+   "products": [
+    {
+     "title": "Sourwood Honey",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/sourwood-honey",
+     "price_cents": 1000,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/3_oz.jpg?v=1793977673"
+    },
+    {
+     "title": "Honey for Cheese, 12oz.",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/12oz-plastic-squeeze-honey-for-cheese",
+     "price_cents": 1800,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/SBC_honeyforcheese_12oz_squeeze_2.jpg?v=1797000221"
+    },
+    {
+     "title": "2026 Holiday Honeycomb Gift",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/holiday-honeycomb-knife-gift-set-5-6oz",
+     "price_cents": 3500,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/SVB-Silo-Honeycomb-Set-Holiday_edits_ColorCorrection_2048x3072_0c5caf41-df86-478b-b531-580f52ad0134.jpg?v=1789577214"
+    },
+    {
+     "title": "Classic Book of Honey",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/classic-book-of-honey",
+     "price_cents": 5900,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/savbee_book_of_honey_3oz_JJ_v1_Update2026_1.jpg?v=1790171298"
+    },
+    {
+     "title": "Ethiopia, Musa Abalulesa, Agaro",
+     "store": "sightglasscoffee.com",
+     "url": "https://sightglasscoffee.com/products/ethiopia-musa-abalulesa-limu",
+     "price_cents": 2950,
+     "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/Ethiopia_MusaAbalulesa_Agaro.png?v=1793314962"
+    },
+    {
+     "title": "Sightglass Cove Mug Duo",
+     "store": "sightglasscoffee.com",
+     "url": "https://sightglasscoffee.com/products/sightglass-cove-mug-duo",
+     "price_cents": 5000,
+     "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/F3003850_Sq.jpg?v=1793398543"
+    },
+    {
+     "title": "Cacao Barry Zephyr Caramel 35%",
+     "store": "chocolatenecessities.com",
+     "url": "https://chocolatenecessities.com/shop/cacao-barry-zephyr-caramel/",
+     "price_cents": 1200,
+     "image": "https://chocolatenecessities.com/wp-content/uploads/2026/05/Zephyr-Raw.jpg"
+    },
+    {
+     "title": "Luker Organic 72%",
+     "store": "chocolatenecessities.com",
+     "url": "https://chocolatenecessities.com/shop/luker-organic-72/",
+     "price_cents": 1600,
+     "image": "https://chocolatenecessities.com/wp-content/uploads/2025/03/Luker-Organic-72-scaled.jpg"
+    },
+    {
+     "title": "Ribbed Cotton TENCEL™ Hand Towels Set of 2",
+     "store": "brooklinen.com",
+     "url": "https://www.brooklinen.com/products/ribbed-cotton-tencel-hand-towels-set-of-2",
+     "price_cents": 5900,
+     "image": "https://cdn.shopify.com/s/files/1/0951/7126/files/BKL_26-05_Bath_Towels_Tencel_HandTowel_White_1x_PDP_WOgrey.jpg?v=1782249745"
+    }
+   ],
+   "chip_answers": {
+    "Honey-glazed salmon tonight": {
+     "line": "Whisk honey, soy and garlic, sear the salmon skin side down, then brush on the glaze for the last few minutes so it caramelizes without burning. For a smoky version, cook it on a soaked cedar plank. For this you'll want:",
+     "products": [
+      {
+       "title": "Sourwood Honey",
+       "store": "savannahbee.com",
+       "url": "https://savannahbee.com/products/sourwood-honey",
+       "price_cents": 1000,
+       "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/3_oz.jpg?v=1793977673"
+      },
+      {
+       "title": "Wildwood Grilling 5\" x 11\" Cedar Grilling Planks 12-Pack",
+       "store": "wildwoodgrillingoutlet.com",
+       "url": "https://wildwoodgrillingoutlet.com/products/cedar-planks-for-grilling-salmon-5x11-retail-12-pack",
+       "price_cents": 1999,
+       "image": "https://cdn.shopify.com/s/files/1/1944/0835/files/12-PackSignatureHeroImage.png?v=1754584375"
+      },
+      {
+       "title": "Whipped Honey Spatula",
+       "store": "savannahbee.com",
+       "url": "https://savannahbee.com/products/teak-whipped-honey-spatula",
+       "price_cents": 800,
+       "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/products/whippedhoneyspatula_0000102520_A.jpg?v=1659203983"
+      }
+     ]
+    },
+    "Chocolate tart for a dinner party": {
+     "line": "Blind-bake a sweet crust, pour in a ganache of dark chocolate and warm cream, and chill it for two hours. A pinch of flaky salt on top finishes it. For the filling you'll want:",
+     "products": [
+      {
+       "title": "Luker Organic 72%",
+       "store": "chocolatenecessities.com",
+       "url": "https://chocolatenecessities.com/shop/luker-organic-72/",
+       "price_cents": 1600,
+       "image": "https://chocolatenecessities.com/wp-content/uploads/2025/03/Luker-Organic-72-scaled.jpg"
+      },
+      {
+       "title": "Cacao Barry Zephyr Caramel 35%",
+       "store": "chocolatenecessities.com",
+       "url": "https://chocolatenecessities.com/shop/cacao-barry-zephyr-caramel/",
+       "price_cents": 1200,
+       "image": "https://chocolatenecessities.com/wp-content/uploads/2026/05/Zephyr-Raw.jpg"
+      }
+     ]
+    },
+    "The perfect pour-over coffee": {
+     "line": "Use about 1 part coffee to 16 parts water, just off the boil, and pour slowly in a spiral over about three minutes. Grind fresh, medium-fine. For this you'll want:",
+     "products": [
+      {
+       "title": "Ethiopia, Musa Abalulesa, Agaro",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/ethiopia-musa-abalulesa-limu",
+       "price_cents": 2950,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/Ethiopia_MusaAbalulesa_Agaro.png?v=1793314962"
+      },
+      {
+       "title": "6-Cup Classic CHEMEX®",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/6-cup-wood-collar-classic-chemex",
+       "price_cents": 4950,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/Sightglass-Chemex-6-Cup-Brewer-min.png?v=1763003969"
+      },
+      {
+       "title": "CHEMEX Bonded™ Cercle Filters",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/chemex-100-circle-filters",
+       "price_cents": 1100,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/Sightglass-Chemex-Filters.png?v=1763006778"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "gift",
+   "name": "Gift finder",
+   "emoji": "🎁",
+   "greeting": "I'm a gift finding agent. Tell me who it's for and your budget, and I'll find something they'll love that you can buy right here.",
+   "chips": [
+    "Gift for a coffee lover under $40",
+    "Something for my dad",
+    "Stocking stuffers under $15"
+   ],
+   "placeholder": "Who's the gift for?",
+   "closing": "Done, in your app that order would be on its way. Who else is on your list?",
+   "default": false,
+   "role": "You are a gift finding agent. Say in 1 or 2 lines why your picks fit the person, then pick 3 gifts within the budget they gave (all 3 under it when they named one).",
+   "fallback_line": "Here's what I'd pick:",
+   "default_picks": [
+    1,
+    9,
+    4
+   ],
+   "products": [
+    {
+     "title": "Coffee Explorer Starter Set",
+     "store": "sightglasscoffee.com",
+     "url": "https://sightglasscoffee.com/products/coffee-explorer-starter-set",
+     "price_cents": 6900,
+     "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/2SO_NotebookHolidayBundle_SM.png?v=1786580703"
+    },
+    {
+     "title": "Fellow Carter Move Mug",
+     "store": "sightglasscoffee.com",
+     "url": "https://sightglasscoffee.com/products/fellow-carter-move-mug-holiday-26",
+     "price_cents": 3500,
+     "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/SG_Holiday26_FellowTravelMug_900x900_cb074bfd-36e2-4801-a775-d7dc41270c4f.jpg?v=1793141886"
+    },
+    {
+     "title": "Sun Buddy Coffee Tin",
+     "store": "sightglasscoffee.com",
+     "url": "https://sightglasscoffee.com/products/sun-buddy-coffee-tin",
+     "price_cents": 2000,
+     "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/SG_Holiday26_SunBuddyCoffeeTin_900x900_b6b98580-1b7e-4944-8bf9-8df6177617a5.jpg?v=1793141996"
+    },
+    {
+     "title": "2026 Holiday Artisanal Honey Sampler",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/holiday-artisanal-honey-sampler-3oz-acacia-orange-blossom-lavender",
+     "price_cents": 2400,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/SVB-Silo-Artisanal-Trio-Holiday_edit_colorcorrect_2048x3072_3aca659c-a143-4297-95d9-de9445aef9bd.jpg?v=1789577124"
+    },
+    {
+     "title": "2026 Holiday Honeycomb Gift",
+     "store": "savannahbee.com",
+     "url": "https://savannahbee.com/products/holiday-honeycomb-knife-gift-set-5-6oz",
+     "price_cents": 3500,
+     "image": "https://cdn.shopify.com/s/files/1/0637/7989/7568/files/SVB-Silo-Honeycomb-Set-Holiday_edits_ColorCorrection_2048x3072_0c5caf41-df86-478b-b531-580f52ad0134.jpg?v=1789577214"
+    },
+    {
+     "title": "Dubai Chocolate Bar",
+     "store": "chocolatenecessities.com",
+     "url": "https://chocolatenecessities.com/shop/dubai-chocolate-bar/",
+     "price_cents": 1550,
+     "image": "https://chocolatenecessities.com/wp-content/uploads/2025/05/Dubai-Chocolate-Bar-scaled.jpg"
+    },
+    {
+     "title": "Ginger Gift Box 4 oz",
+     "store": "chocolatenecessities.com",
+     "url": "https://chocolatenecessities.com/shop/ginger-gift-box-4-oz/",
+     "price_cents": 1450,
+     "image": "https://chocolatenecessities.com/wp-content/uploads/2024/04/IMG_9543-scaled.jpeg"
+    },
+    {
+     "title": "Exclusive Holiday Dopp Kit",
+     "store": "theartofshaving.com",
+     "url": "https://www.theartofshaving.com/products/exclusive-holiday-dopp-kit",
+     "price_cents": 3500,
+     "image": ""
+    },
+    {
+     "title": "Sandalwood Beard Oil",
+     "store": "theartofshaving.com",
+     "url": "https://www.theartofshaving.com/products/the-sandalwood-beard-oil",
+     "price_cents": 3500,
+     "image": ""
+    },
+    {
+     "title": "Banff Pom Beanie",
+     "store": "tentree.com",
+     "url": "https://www.tentree.com/products/banff-pom-beanie-ashwood-heather",
+     "price_cents": 4500,
+     "image": "https://cdn.shopify.com/s/files/1/2341/3995/files/Brown-Jacquard-Knit-Pom-Beanie-TAU6709-6304_2.png?v=1793742434"
+    },
+    {
+     "title": "Safety Match Sampler",
+     "store": "mollyjogger.com",
+     "url": "https://www.mollyjogger.com/products/safety-match-sampler",
+     "price_cents": 1295,
+     "image": "https://cdn.shopify.com/s/files/1/0156/0327/files/3_59a4a621-a1e0-416b-abf1-9d8a993058a2.png?v=1764102495"
+    },
+    {
+     "title": "Lake Days Goat Milk Soap Bar",
+     "store": "mistymountainsoap.com",
+     "url": "https://mistymountainsoap.com/product/lake-days-goat-milk-soap-bar/",
+     "price_cents": 800,
+     "image": ""
+    },
+    {
+     "title": "Origami Crane Holiday Cards Boxed",
+     "store": "greerchicago.com",
+     "url": "https://greerchicago.com/products/misha-zadeh-origami-crane-holiday-cards-boxed",
+     "price_cents": 1700,
+     "image": ""
+    }
+   ],
+   "chip_answers": {
+    "Gift for a coffee lover under $40": {
+     "line": "Someone who loves coffee will use these every day, and all three come in under $40. Here's what I'd pick:",
+     "products": [
+      {
+       "title": "Fellow Carter Move Mug",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/fellow-carter-move-mug-holiday-26",
+       "price_cents": 3500,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/SG_Holiday26_FellowTravelMug_900x900_cb074bfd-36e2-4801-a775-d7dc41270c4f.jpg?v=1793141886"
+      },
+      {
+       "title": "Ethiopia, Musa Abalulesa, Agaro",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/ethiopia-musa-abalulesa-limu",
+       "price_cents": 2950,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/Ethiopia_MusaAbalulesa_Agaro.png?v=1793314962"
+      },
+      {
+       "title": "Sun Buddy Coffee Tin",
+       "store": "sightglasscoffee.com",
+       "url": "https://sightglasscoffee.com/products/sun-buddy-coffee-tin",
+       "price_cents": 2000,
+       "image": "https://cdn.shopify.com/s/files/1/0027/5382/2835/files/SG_Holiday26_SunBuddyCoffeeTin_900x900_b6b98580-1b7e-4944-8bf9-8df6177617a5.jpg?v=1793141996"
+      }
+     ]
+    },
+    "Something for my dad": {
+     "line": "Dads tend to love things they'll use every day. Tell me what he's into and your budget and I'll narrow it down. To start:",
+     "products": [
+      {
+       "title": "Sandalwood Beard Oil",
+       "store": "theartofshaving.com",
+       "url": "https://www.theartofshaving.com/products/the-sandalwood-beard-oil",
+       "price_cents": 3500,
+       "image": ""
+      },
+      {
+       "title": "Exclusive Holiday Dopp Kit",
+       "store": "theartofshaving.com",
+       "url": "https://www.theartofshaving.com/products/exclusive-holiday-dopp-kit",
+       "price_cents": 3500,
+       "image": ""
+      },
+      {
+       "title": "Safety Match Sampler",
+       "store": "mollyjogger.com",
+       "url": "https://www.mollyjogger.com/products/safety-match-sampler",
+       "price_cents": 1295,
+       "image": "https://cdn.shopify.com/s/files/1/0156/0327/files/3_59a4a621-a1e0-416b-abf1-9d8a993058a2.png?v=1764102495"
+      }
+     ]
+    },
+    "Stocking stuffers under $15": {
+     "line": "Small, useful, and all under $15. Here's what I'd pick:",
+     "products": [
+      {
+       "title": "Lake Days Goat Milk Soap Bar",
+       "store": "mistymountainsoap.com",
+       "url": "https://mistymountainsoap.com/product/lake-days-goat-milk-soap-bar/",
+       "price_cents": 800,
+       "image": ""
+      },
+      {
+       "title": "Safety Match Sampler",
+       "store": "mollyjogger.com",
+       "url": "https://www.mollyjogger.com/products/safety-match-sampler",
+       "price_cents": 1295,
+       "image": "https://cdn.shopify.com/s/files/1/0156/0327/files/3_59a4a621-a1e0-416b-abf1-9d8a993058a2.png?v=1764102495"
+      },
+      {
+       "title": "Ginger Gift Box 4 oz",
+       "store": "chocolatenecessities.com",
+       "url": "https://chocolatenecessities.com/shop/ginger-gift-box-4-oz/",
+       "price_cents": 1450,
+       "image": "https://chocolatenecessities.com/wp-content/uploads/2024/04/IMG_9543-scaled.jpeg"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

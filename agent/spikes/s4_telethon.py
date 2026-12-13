@@ -30,7 +30,7 @@ async def main():
     c = TelegramClient(str(SETTINGS / "never_forget"), int(os.environ["TELEGRAM_API_ID"]), os.environ["TELEGRAM_API_HASH"])
     await c.connect()
     if not await c.is_user_authorized():
-        phone = os.environ["TELEGRAM_PHONE"]
+        phone = os.environ.get("TELEGRAM_PHONE") or await wait_file(SETTINGS / "tg_phone.txt", "the phone number (+country code)")
         await c.send_code_request(phone)
         code = await wait_file(CODE, "the Telegram login code")
         try:

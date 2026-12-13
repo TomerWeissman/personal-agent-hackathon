@@ -1,0 +1,25 @@
+{
+  "note": "The demo chat's opening suggestions (Tomer, 2026-12-13): products that passed a full dry run on the public site. Update from the reliability results. The page shows 3 at random, by a generic request name only, at most one per group; the link goes with the message.",
+  "picks": [
+    {
+      "name": "A ceramic mug",
+      "url": "https://summermooncoffee.com/products/cloud-ceramic-mug"
+    },
+    {
+      "name": "A coffee scoop",
+      "url": "https://www.deathwishcoffee.com/products/bold-soul-scoop"
+    },
+    {
+      "name": "Handmade soap",
+      "url": "https://mistymountainsoap.com/product/cupcake-soap-mini-berry-ridge/"
+    },
+    {
+      "name": "A hardcover notebook",
+      "url": "https://baronfig.com/products/confidant-hardcover-notebook"
+    },
+    {
+      "name": "A chocolate bar",
+      "url": "https://chocolatenecessities.com/shop/dubai-chocolate-bar/"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ec-host-origins" content="{{HOST_ORIGINS}}">
+<title>Everything Checkout</title>
+<style>
+  body { margin: 0; background: transparent; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .privacy { font-size: 12px; color: #777; margin: 8px 4px 0; }
+</style>
+</head>
+<body>
+<everything-checkout api="" csrf="{{CSRF}}" card-box="/card?s={{CSRF}}" product-url="{{PRODUCT_URL}}"></everything-checkout>
+<p class="privacy">Your address and email go only to the store, to place your order. Everything Checkout doesn't keep them. Card details go only into our card box and a vault.</p>
+<script src="/checkout.js"></script>
+<script src="/w-page.js"></script>
+</body>
+</html>
