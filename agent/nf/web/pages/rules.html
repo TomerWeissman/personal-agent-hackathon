@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Never Forget · rules</title>
+<style>
+  body { margin: 0; background: #0b0d10; color: #d7dae0; font: 17px/1.4 system-ui, sans-serif; }
+  form { max-width: 520px; margin: 40px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 14px; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  input { width: 110px; font: inherit; color: inherit; background: #15191f; border: 1px solid #2a313b; border-radius: 8px; padding: 10px; text-align: right; }
+  button { font: inherit; background: #f2cc60; color: #0b0d10; border: 0; border-radius: 8px; font-weight: 700; min-height: 48px; }
+  p { margin: 0; color: #9aa1ab; font-size: 15px; }
+  #status { min-height: 24px; }
+</style>
+</head>
+<body>
+<form id="f">
+  <label>Budget when on time ($) <input name="target_on_time" type="number" min="1" value="40"></label>
+  <label>Extra per day late ($) <input name="late_step_per_day" type="number" min="0" value="5"></label>
+  <label>Late budget stops at ($) <input name="late_max" type="number" min="1" value="60"></label>
+  <label>Hard cap, never exceeded ($) <input name="hard_cap" type="number" min="1" value="75"></label>
+  <p id="example"></p>
+  <p>Always on: never presses Pay · never messages as you · reads only the birthday friend's chat.</p>
+  <button type="submit">Save</button>
+  <div id="status" role="status"></div>
+</form>
+<script>
+const f = document.getElementById('f');
+const vals = () => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, Number(v)]));
+function example() {
+  const v = vals(), b = d => Math.min(d ? Math.min(v.target_on_time + v.late_step_per_day * d, v.late_max) : v.target_on_time, v.hard_cap);
+  document.getElementById('example').textContent = `Today $${b(0)} · 1 day late $${b(1)} · 3 days late $${b(3)} · a week late $${b(7)}`;
+}
+f.oninput = example;
+if (location.protocol !== 'file:' && !location.search.includes('demo')) fetch('/api/rules').then(r => r.json()).then(m => { for (const k in m) if (f[k]) f[k].value = m[k]; example(); });
+example();
+f.onsubmit = async e => {
+  e.preventDefault();
+  const st = document.getElementById('status');
+  if (location.protocol === 'file:' || location.search.includes('demo')) { st.textContent = '(preview) would save'; return; }
+  const r = await fetch('/api/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(vals()) });
+  const j = await r.json().catch(() => ({}));
+  st.textContent = r.ok ? 'saved · the next run uses these' : `not saved: ${j.error || r.status}`;
+  st.style.color = r.ok ? '#7ee787' : '#ff7b72';
+};
+</script>
+</body>
+</html>

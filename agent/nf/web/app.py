@@ -55,6 +55,7 @@ MAX_TEXT = 200
 
 app = FastAPI(title="Never Forget mission control", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.mount("/preview", StaticFiles(directory=Path(__file__).with_name("pages"), html=True), name="preview")  # new minimal pages (design review)
 
 _state_lock = threading.Lock()
 run_state = {"in_progress": False, "friend": None, "started_at": None}

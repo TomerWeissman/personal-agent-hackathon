@@ -21,9 +21,26 @@ class PayButtonBlocked(RuntimeError):
     pass
 
 
-@lru_cache(maxsize=1)
+# Money values saved from the /rules page override nf/rules.yaml (kept outside the repo so a redeploy keeps them).
+OVERRIDE_PATH = Path.home() / "hack-settings" / "rules.yaml"
+
+
+def _mtimes():
+    return tuple(p.stat().st_mtime if p.exists() else 0 for p in (RULES_PATH, OVERRIDE_PATH))
+
+
+@lru_cache(maxsize=4)
+def _load(_mt) -> dict:
+    r = yaml.safe_load(RULES_PATH.read_text())
+    if OVERRIDE_PATH.exists():
+        o = yaml.safe_load(OVERRIDE_PATH.read_text()) or {}
+        r["money"].update({k: v for k, v in (o.get("money") or {}).items() if k in r["money"]})
+    return r
+
+
 def rules() -> dict:
-    return yaml.safe_load(RULES_PATH.read_text())
+    """Reloaded whenever nf/rules.yaml or the saved override changes."""
+    return _load(_mtimes())
 
 
 def _money() -> dict:

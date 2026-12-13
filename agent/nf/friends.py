@@ -19,10 +19,12 @@ LINES = {"dm_today": "It's {friend}'s birthday today",
 HBD = ["HBD 🎉", "HBD!! 🥳", "hbd 🎂", "Happy birthday!! 🎈"]
 
 
-async def astage(kind: str, friend: str = "", text: str | None = None) -> dict:
+async def astage(kind: str, friend: str = "", text: str | None = None, sender: str | None = None) -> dict:
     bots = bot_tokens()
     if not bots: raise RuntimeError("no fake-friend bot tokens set")
     names = list(bots); random.shuffle(names)
+    if sender and sender in bots:  # a chosen fake friend sends first
+        names.remove(sender); names.insert(0, sender)
     first = names[0]
     msg = text if kind.startswith("free") else LINES[kind].format(friend=friend)
     if not msg: raise ValueError("empty message")
@@ -41,8 +43,8 @@ async def astage(kind: str, friend: str = "", text: str | None = None) -> dict:
     return {"kind": kind, "chat": "group" if in_group else "dm", "sent": sent}
 
 
-def stage(kind: str, friend: str = "", text: str | None = None) -> dict:
-    return asyncio.run(astage(kind, friend, text))
+def stage(kind: str, friend: str = "", text: str | None = None, sender: str | None = None) -> dict:
+    return asyncio.run(astage(kind, friend, text, sender))
 
 
 if __name__ == "__main__":
