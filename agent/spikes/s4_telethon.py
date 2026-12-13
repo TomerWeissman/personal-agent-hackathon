@@ -17,7 +17,7 @@ def _blocked(*a, **k): raise RuntimeError("Never Forget is read only: sending as
 for m in ("send_message", "send_file", "forward_messages", "edit_message", "delete_messages", "send_read_acknowledge"):
     setattr(TelegramClient, m, _blocked)
 
-async def wait_file(p, what, timeout=600):
+async def wait_file(p, what, timeout=1800):
     print(f"WAITING for {what} in {p} (up to {timeout//60} min)", flush=True)
     t = time.time()
     while time.time() - t < timeout:
