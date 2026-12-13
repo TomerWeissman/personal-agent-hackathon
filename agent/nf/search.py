@@ -6,7 +6,7 @@ Only viewer URLs are emitted (never debug_url / cdp_url). Sessions are always st
 """
 from __future__ import annotations
 import json, os, re, time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from pathlib import Path
 from urllib.parse import quote_plus, urljoin
 
@@ -286,7 +286,12 @@ def _one(idea: dict, budget: Budget, emit) -> Option | None:
                 emit("log", msg=f"Using pre-tested {opt.title[:60]} ${opt.price:.2f} at {opt.store}")
                 sp.output({"tier": "pretested", **hit, "store": store["name"]})
                 return opt
-            # 3) open web fallback (checkout not pre-tested; run.py should prefer other options)
+            # 3) open web fallback (checkout not pre-tested). Off by default: live demo offers only stores
+            #    whose checkout is known to finish. NF_TESTED_ONLY=0 turns it back on.
+            if os.environ.get("NF_TESTED_ONLY", "1") != "0":
+                emit("log", msg=f"No checkout-tested match for '{query}' within budget; dropping this idea")
+                sp.output(None)
+                return None
             for store in [DEFAULT_STORE] + FALLBACK_STORES:
                 emit("log", msg=f"No curated match for '{query}'; trying {store['name']} (checkout not pre-tested)")
                 hit = _scrape_search(s, store, query, budget, emit)
@@ -310,13 +315,21 @@ def search(ideas: list[dict], budget: Budget, emit=None) -> list[Option]:
         results: list[Option | None] = [None] * len(ideas)
         with _taken_lock:
             _taken.clear()
-        with ThreadPoolExecutor(max_workers=MAX_SESSIONS) as ex:
+        # Deadline for the whole search: a slow idea is dropped instead of holding up every card.
+        # Its thread still stops its Notte session in finally.
+        deadline = time.time() + float(os.environ.get("NF_SEARCH_DEADLINE_S", "45"))
+        ex = ThreadPoolExecutor(max_workers=MAX_SESSIONS)
+        try:
             futs = [tracing.submit(ex, _one, idea, budget, emit) for idea in ideas]
             for i, f in enumerate(futs):
                 try:
-                    results[i] = f.result()
+                    results[i] = f.result(timeout=max(0.1, deadline - time.time()))
+                except TimeoutError:
+                    emit("log", level="warn", msg=f"search for '{ideas[i].get('query')}' too slow; dropped")
                 except Exception as e:
-                    emit("error", msg=f"search failed for '{ideas[i].get('query')}': {type(e).__name__}: {str(e)[:200]}")
+                    emit("log", level="warn", msg=f"search failed for '{ideas[i].get('query')}': {type(e).__name__}: {str(e)[:200]}")
+        finally:
+            ex.shutdown(wait=False)
         opts = [o for o in results if o is not None]
         # final guard pass (belt and braces): nothing over budget leaves this module
         opts = [o for o in opts if check_price(o.price, budget, what="option_final").allowed]
