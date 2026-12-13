@@ -73,7 +73,7 @@ The one loss (Artem): the new pipeline returned only 1 option that run because s
 | + our trust rules | public | running | | | |
 | Baseline / + trust rules | held-out (6) | released 15:45, running after | | | |
 
-\* 3 trials never started the agent (the container failed to download or install Claude Code: one network error, two setup timeouts), and 1 was still running at submission time. Those are being re-run. The gap between task completion (0.80) and trusted completion (0.60) is what the trust rules target: two runs did the chore but broke a trust check. Updated numbers are pushed to this README as they finish.
+\* 4 trials never started the agent (the container failed to download or install Claude Code: network errors and setup timeouts), so they are not scored. The trust-rules run is in progress. The gap between task completion (0.80) and trusted completion (0.60) is what the trust rules target: two runs did the chore but broke a trust check. Updated numbers are pushed to this README as they finish.
 
 ## Demo
 - Live: the agent runs in smol (`/terminal` public log, `/browsers` live Notte tiles, `/text` fake-friend sender, `/rules` budget and card). URL shared with judges in the room.
