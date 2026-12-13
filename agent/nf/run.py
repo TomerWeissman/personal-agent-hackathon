@@ -145,21 +145,35 @@ def run(trigger: Trigger, args) -> Receipt:
         emit("guard", rule="budget", target=budget.target, cap=budget.cap,
              msg=f"Budget ${budget.target:.0f} ({trigger.days_late} days late), hard cap ${budget.cap:.0f}")
 
-        step(2, "Reading the chat", friend=trigger.friend_name)
-        with tracing.span("evidence", kind="tool", friend=trigger.friend_name) as s:
-            evidence = get_evidence(trigger)
-            s.output([to_dict(e) for e in evidence])
-        for e in evidence[:3]:
-            emit("evidence", quote=e.quote, date=e.date, sender=e.sender, signal=e.kind)
+        def prep():
+            step(2, "Reading the chat", friend=trigger.friend_name)
+            with tracing.span("evidence", kind="tool", friend=trigger.friend_name) as s:
+                ev = get_evidence(trigger)
+                s.output([to_dict(e) for e in ev])
+            for e in ev[:5]:
+                emit("evidence", quote=e.quote, date=e.date, sender=e.sender, signal=e.kind)
+            opts = []
+            if os.environ.get("NF_PIPELINE", "fast") != "search" and _mod("candidates"):
+                # many web candidates -> quick store check on each -> judge -> best 3 for birthday fit
+                step(3, "Finding gifts on the web")
+                try:
+                    opts = _mod("candidates").find(trigger.friend_name, ev, budget, emit, step)
+                except Exception as e:
+                    emit("log", level="warn", msg=f"candidate search failed ({type(e).__name__}: {str(e)[:120]}); using store search")
+            return ev, opts
 
-        options = []
-        if os.environ.get("NF_PIPELINE", "rehearse") == "rehearse" and _mod("candidates"):
-            # many web candidates -> checkout rehearsed on each in parallel -> best 3 for birthday fit
-            step(3, "Finding gifts on the web")
-            try:
-                options = _mod("candidates").find(trigger.friend_name, evidence, budget, emit, step)
-            except Exception as e:
-                emit("log", level="warn", msg=f"candidate search failed ({type(e).__name__}: {str(e)[:120]}); using store search")
+        # The work starts now; the "want to buy them a gift?" question runs alongside (its wait costs nothing).
+        from concurrent.futures import ThreadPoolExecutor
+        _ex = ThreadPoolExecutor(max_workers=1)
+        fut = tracing.submit(_ex, prep)
+        if getattr(args, "ask", False) and args.bot and _mod("bot"):
+            if not _mod("bot").ask_buy_gift(trigger.friend_name, trigger.days_late):
+                emit("log", msg=f"Tomer said no to a gift for {trigger.friend_name}")
+                root.output({"status": "declined"})
+                _ex.shutdown(wait=False)
+                return None
+        evidence, options = fut.result()
+        _ex.shutdown(wait=False)
         if not options:
             step(3, "Gift ideas")
             with tracing.span("ideas", kind="llm", n_evidence=len(evidence)) as s:

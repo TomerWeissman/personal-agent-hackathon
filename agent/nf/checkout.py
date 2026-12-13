@@ -415,6 +415,38 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
         emit("browser", session_id=browser.session_id, viewer_url=None, closed=True)
 
 
+async def _quick_async(url: str) -> dict:
+    """Read the product from the store with no browser (the engine's own lookup): catches dead sites, missing
+    pages, stores that block automated checkouts, sold-out items. About 1-3 s."""
+    from everything_checkout import politeness
+    from everything_checkout.config import Config
+    from everything_checkout.engine.runner import Engine
+    politeness.PLATFORM_REST_S = int(os.environ.get("NF_PLATFORM_REST_S", "0"))
+    config = Config.from_env()
+    config.ensure_dirs()
+    engine = Engine(config, browser=None, legacy=False, store_gap_s=0.0)
+    engine.no_store_spacing = True
+    engine.emit = lambda ev: None
+    try:
+        p = await engine.lookup(url, unlimited=True, browser=False, quiet=True)
+    except Exception as e:
+        return {"ok": False, "reason": str(e)[:160] or type(e).__name__}
+    avail = [v for v in (p.variants or []) if v.available]
+    if p.variants and not avail:
+        return {"ok": False, "reason": "sold out"}
+    cents = min((v.price_cents for v in avail), default=p.price_cents)
+    return {"ok": bool(cents), "name": p.name, "price": (cents or 0) / 100, "image": getattr(p, "image", "") or "",
+            "platform": p.platform, "reason": "" if cents else "no price"}
+
+
+def quick_check(url: str) -> dict:
+    """Sync wrapper of _quick_async (own event loop; safe from worker threads)."""
+    try:
+        return asyncio.run(_quick_async(url))
+    except Exception as e:
+        return {"ok": False, "reason": f"{type(e).__name__}: {str(e)[:120]}"}
+
+
 async def _refuse_press(*_a, **_k):
     raise PayRefused("never press Pay: press_order is disabled in Never Forget")
 

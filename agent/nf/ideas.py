@@ -4,6 +4,7 @@ ideas(friend, evidence: list[Evidence], budget) -> list[dict(query, category, ma
 """
 from __future__ import annotations
 import json, os
+from urllib.parse import urlsplit
 from pathlib import Path
 
 import yaml
@@ -99,10 +100,11 @@ only make sense for someone who said this, in their own chat with the user ({dat
 Gift direction: {product} (why: {why}).
 {profile}
 It is for their BIRTHDAY: something they'd be delighted to unwrap, not a chore item.
-Search the web and find 5 REAL products that fit this person specifically (use the exact places, foods, teams, hobbies, brands
+Search the web and find 6 REAL products that fit this person specifically (use the exact places, foods, teams, hobbies, brands
 they mention). Each must be sold on the maker's or a specialty shop's OWN website running on Shopify (product URLs look like
 https://<shop>/products/<handle>), in stock, shipping to the US, priced at most ${max_item:.0f} USD. Never Amazon, Etsy, eBay,
 Target, Walmart or big-box sites. No gift cards, experiences or travel.
+Only list products whose page you actually found in your search results (never guess a URL).
 Reply with ONLY a JSON object, no prose: {{"products": [{{"name": str, "url": str, "price": number, "why": str}}, ...]}}"""
 
 
@@ -122,14 +124,25 @@ def _web_find(friend: str, idea: dict, budget: Budget, profile: str = "") -> lis
             prods = json.loads(m.group(0)).get("products", []) if m else []
         except Exception:
             prods = []
+        # only shops the search actually visited (cited sources), never a URL the model made up
+        cited = set()
+        for item in getattr(r, "output", []) or []:
+            for part in getattr(item, "content", None) or []:
+                for an in getattr(part, "annotations", None) or []:
+                    u = getattr(an, "url", "") or ""
+                    if u:
+                        cited.add((urlsplit(u).hostname or "").lower().removeprefix("www."))
         out = []
         for p in prods:
             url = str(p.get("url", "")).split("?")[0].split("#")[0]
+            host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+            if cited and host not in cited:
+                continue
             if "/products/" in url and url.startswith("https://") and not any(
                     b in url for b in ("amazon.", "etsy.", "ebay.", "target.", "walmart.")):
                 out.append({"name": str(p.get("name", ""))[:120], "url": url, "price": p.get("price"), "why": p.get("why", "")})
         sp.output(out)
-        return out[:5]
+        return out[:6]
 
 
 def _with_web(friend: str, out: list[dict], budget: Budget, profile: str = "") -> list[dict]:

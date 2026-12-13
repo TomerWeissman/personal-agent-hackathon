@@ -7,14 +7,14 @@ find(friend, evidence, budget, emit, step) -> list[Option]
   4. checkout rehearsal on every survivor, each in its own Notte browser, in parallel: product -> cart -> checkout ->
      address -> totals -> card boxes filled with the saved test card -> stop. Pay is never pressed (same locks as nf.checkout).
   5. a judge ranks the ones whose checkout went through for birthday fit; the top 3 (different quotes first) become cards.
-Env: NF_REHEARSE_PARALLEL (5), NF_REHEARSE_MAX (16), NF_REHEARSE_DEADLINE_S (210), NF_IDEAS_N (5).
+Env: NF_REHEARSE_PARALLEL (8), NF_REHEARSE_MAX (8), NF_REHEARSE_DEADLINE_S (120), NF_IDEAS_N (5).
 """
 from __future__ import annotations
 
 import json
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from concurrent.futures import ThreadPoolExecutor, TimeoutError, as_completed
 from urllib.parse import urlsplit
 
 from nf import tracing
@@ -56,7 +56,7 @@ def _product_json(url: str) -> dict | None:
 
 
 JUDGE = """You choose birthday gifts for {friend}. Below are quotes from {friend}'s own chat messages, then candidate products
-whose checkout was verified to work. Score each candidate 1-10 for how much {friend} would be delighted to get it AS A BIRTHDAY
+found on the web. Score each candidate 1-10 for how much {friend} would be delighted to get it AS A BIRTHDAY
 GIFT from a friend, given what they said. High: clearly tailored to something specific they said, thoughtful, giftable, fun.
 Low: generic, a chore item, odd or awkward as a gift, only loosely related to the quote, or a product that doesn't match its quote.
 Return JSON: {{"scores": [{{"i": int, "score": int, "why": "one short sentence a friend would say about why it suits {friend}"}}]}}"""
@@ -65,7 +65,7 @@ Return JSON: {{"scores": [{{"i": int, "score": int, "why": "one short sentence a
 def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: str = "") -> list[dict]:
     from openai import OpenAI
     quotes = "\n".join(f"- [{e.date}] \"{e.quote}\"" for e in evidence)
-    items = "\n".join(f"{i}. {c['opt'].title} · {c['opt'].store} · ${c['total']:.2f} total · for the quote \"{c['opt'].evidence.quote}\""
+    items = "\n".join(f"{i}. {c['opt'].title} · {c['opt'].store} · ${c['opt'].price:.2f} · for the quote \"{c['opt'].evidence.quote}\""
                       for i, c in enumerate(cands))
     with tracing.span("candidates.judge", kind="llm", n=len(cands)) as sp:
         try:
@@ -83,6 +83,34 @@ def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: st
             c["score"], c["why"] = int(s.get("score", 5)), str(s.get("why", ""))
         sp.output([{"title": c["opt"].title, "store": c["opt"].store, "score": c["score"], "why": c["why"]} for c in cands])
     return cands
+
+
+def _show(opt: Option, emit, seconds: float = 45) -> None:
+    """Open the product page in a Notte browser for the browsers tab (background; read only, closes by itself)."""
+    import threading
+
+    def go():
+        try:
+            from notte_sdk import NotteClient
+            s = NotteClient().Session(max_duration_minutes=3, idle_timeout_minutes=2)
+            s.start()
+        except Exception:
+            return
+        try:
+            viewer = getattr(getattr(s, "response", None), "viewer_url", None)
+            emit("browser", session_id=s.session_id, viewer_url=viewer, query=f"{opt.store} · {opt.title[:32]}")
+            s.execute(type="goto", url=opt.url)
+            time.sleep(seconds)
+        except Exception:
+            pass
+        finally:
+            try:
+                s.stop()
+            except Exception:
+                pass
+            emit("browser", session_id=s.session_id, viewer_url=None, closed=True)
+
+    threading.Thread(target=go, daemon=True, name="nf-show").start()
 
 
 def _rehearse(opt: Option, budget: Budget, emit) -> dict:
@@ -158,57 +186,65 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None)
                           gift_angle=d.get("why") or ev.gift_angle)
             cands.append(Option(title=j["title"], price=j["price"], currency="USD", store=_store_name(p["url"]),
                                 url=p["url"], image=j["image"], evidence=ev))
-        # round-robin across quotes so every idea gets rehearsed
-        by_q: dict[str, list[Option]] = {}
-        for o in cands:
-            by_q.setdefault(o.evidence.quote, []).append(o)
-        order, i = [], 0
-        while any(i < len(v) for v in by_q.values()):
-            order += [v[i] for v in by_q.values() if i < len(v)]
-            i += 1
-        order = order[:int(os.environ.get("NF_REHEARSE_MAX", "16"))]
-        emit("log", msg=f"{len(pool)} products found, {len(cands)} in stock and in budget; rehearsing checkout on {len(order)}")
-        root.set(n_found=len(pool), n_fit=len(cands), n_rehearsed=len(order))
-        if not order:
+        if not cands:
+            emit("log", msg=f"{len(pool)} products found, none in stock and in budget")
             root.output([])
             return []
 
-        # 4. checkout rehearsal on every candidate, in parallel
-        step(4, f"Rehearsing checkout on {len(order)} products")
-        deadline = time.time() + float(os.environ.get("NF_REHEARSE_DEADLINE_S", "210"))
-        ex = ThreadPoolExecutor(max_workers=int(os.environ.get("NF_REHEARSE_PARALLEL", "5")))
-        results = []
-        try:
-            futs = [tracing.submit(ex, _rehearse, o, budget, emit) for o in order]
-            for o, f in zip(order, futs):
-                try:
-                    results.append(f.result(timeout=max(0.1, deadline - time.time())))
-                except TimeoutError:
-                    emit("log", level="warn", msg=f"✗ {o.store}: rehearsal too slow; dropped")
-                except Exception as e:
-                    emit("log", level="warn", msg=f"✗ {o.store}: {type(e).__name__}")
-        finally:
-            ex.shutdown(wait=False)
-        passed = [r for r in results if r["ok"]]
-        emit("log", msg=f"{len(passed)} of {len(order)} checkouts work")
-        if not passed:
+        # 4. quick store check on every candidate at once (engine lookup, no browser, ~1-3 s): dead sites, missing
+        #    pages, stores that block automated checkouts and sold-out items drop out here
+        step(4, f"Checking {len(cands)} products with their stores")
+        from nf.checkout import quick_check
+        with ThreadPoolExecutor(max_workers=int(os.environ.get("NF_CHECK_PARALLEL", "10"))) as ex:
+            checks = list(ex.map(lambda o: quick_check(o.url), cands))
+        ok = []
+        for o, q in zip(cands, checks):
+            label = f"{o.store} · {o.title[:32]}"
+            soft = "without a browser" in str(q.get("reason", ""))
+            if not q.get("ok") and soft:
+                # the store only shows it in a real browser: keep it at the web-search price, ranked a bit lower
+                if not check_price(o.price, budget, what="candidate").allowed or o.price + SHIP_EST > budget.target:
+                    continue
+                emit("log", msg=f"~ {label}: ${o.price:.2f} (store page needs a browser; checked at checkout)")
+                ok.append({"opt": o, "verified": False})
+                continue
+            if not q.get("ok"):
+                emit("log", level="warn", msg=f"✗ {label}: {q.get('reason', '')[:90]}")
+                continue
+            if not check_price(q["price"], budget, what="candidate").allowed or q["price"] + SHIP_EST > budget.target:
+                emit("log", level="warn", msg=f"✗ {label}: ${q['price']:.2f} with shipping doesn't fit ${budget.target:.0f}")
+                continue
+            o.price, o.title = q["price"], q.get("name") or o.title
+            o.image = o.image or q.get("image", "")
+            emit("log", msg=f"✓ {label}: ${o.price:.2f}, in stock")
+            ok.append({"opt": o, "verified": True})
+        root.set(n_found=len(pool), n_fit=len(cands), n_ok=len(ok))
+        emit("log", msg=f"{len(pool)} products found, {len(ok)} still in the running")
+        if not ok:
             root.output([])
             return []
 
-        # 5. rank for birthday fit; top 3, different quotes first
-        _judge(friend, evidence, passed, profile)
-        passed.sort(key=lambda c: (-c["score"], c["total"]))
+        # 5. judge for birthday fit; best per quote first, a second gift for one quote only if it's really good
+        _judge(friend, evidence, ok, profile)
+        ok.sort(key=lambda c: -(c["score"] + (1 if c["verified"] else 0)))   # verified with the store ranks a bit higher
         top, used = [], set()
-        for c in passed:
-            if c["opt"].evidence.quote not in used and c["score"] >= 5:
+        for c in ok:                                  # 3 different quotes first
+            if c["opt"].evidence.quote not in used and c["score"] >= 6:
                 top.append(c); used.add(c["opt"].evidence.quote)
             if len(top) == 3:
                 break
-        for c in passed:
+        for c in ok:                                  # a different quote with an OK gift beats a duplicate
             if len(top) == 3:
                 break
-            if c not in top and c["score"] >= 8:   # a second gift for the same quote only if it's really good
+            if c not in top and c["opt"].evidence.quote not in used and c["score"] >= 5:
+                top.append(c); used.add(c["opt"].evidence.quote)
+        for c in ok:                                  # only if fewer than 3 quotes have a good gift
+            if len(top) == 3:
+                break
+            if c not in top and c["score"] >= 8:
                 top.append(c)
+        for c in top:
+            _show(c["opt"], emit)
         out = []
         for c in top:
             o = c["opt"]
