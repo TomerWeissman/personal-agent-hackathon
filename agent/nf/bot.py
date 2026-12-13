@@ -49,10 +49,8 @@ def card_caption(o: Option, i: int, n: int) -> str:
     ev = o.evidence
     lines = [f"🎁 <b>Option {i} of {n}</b>", f"<b>{_e(o.title)}</b>",
              f"{_money(o.price, o.currency)} · {_e(o.store)}"]
-    if ev and ev.quote:
-        who = f"{_e(ev.sender)}, " if ev.sender and ev.sender != "Tomer" else ""
-        lines.append(f"\n💬 <i>“{_e(ev.quote[:300])}”</i>\n— {who}{_e(_date(ev.date))}")
-        if ev.gift_angle: lines.append(f"Why: {_e(ev.gift_angle[:200])}")
+    if ev and ev.gift_angle:
+        lines.append(f"\n{_e(ev.gift_angle[:250])}")
     return "\n".join(lines)[:1000]
 
 
