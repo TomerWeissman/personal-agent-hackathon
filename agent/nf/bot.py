@@ -96,7 +96,7 @@ async def a_send_options(options: list[Option], header: str | None = None, bot=N
     return tag, offset
 
 
-async def wait_for_reply(tag: str | None, offset: int, timeout: float = 900, bot=None):
+async def wait_for_reply(tag: str | None, offset: int, timeout: float = 900, bot=None, toast: str = "Buying it 🛒", chosen=None):
     """Poll until Tomer taps a card of this run (-> ('buy', index)) or sends text (-> ('text', str))."""
     bot = bot or _bot(); chat = tomer_chat_id()
     loop = asyncio.get_running_loop(); end = loop.time() + timeout
@@ -110,10 +110,10 @@ async def wait_for_reply(tag: str | None, offset: int, timeout: float = 900, bot
                 if q.from_user.id != chat: continue
                 parts = (q.data or "").split(":")
                 if tag and len(parts) == 3 and parts[0] == "buy" and parts[1] == tag:
-                    try: await q.answer("Buying it 🛒")
+                    try: await q.answer(toast)
                     except Exception: pass
                     try: await q.edit_message_reply_markup(InlineKeyboardMarkup(
-                            [[InlineKeyboardButton("✅ Chosen", callback_data="noop")]]))
+                            [[InlineKeyboardButton(chosen(int(parts[2])) if chosen else "✅ Chosen", callback_data="noop")]]))
                     except Exception: pass
                     await bot.get_updates(offset=offset, timeout=0)  # ack
                     return "buy", int(parts[2])
@@ -196,6 +196,33 @@ async def a_ask_which_friend(name: str, timeout: float = 600) -> str | None:
 
 def ask_which_friend(name: str, timeout: float = 600) -> str | None:
     return asyncio.run(a_ask_which_friend(name, timeout))
+
+
+async def a_ask_buy_gift(name: str, days_late: int = 0, timeout: float = 900) -> bool:
+    """'X has/had a birthday! Want to buy them a gift?' with Yes / No. True only on Yes (tap or text)."""
+    bot = _bot(); chat = tomer_chat_id()
+    async with bot:
+        offset = await _flush_updates(bot)
+        tag = secrets.token_hex(3)
+        when = "has a birthday today" if days_late <= 0 else ("had a birthday yesterday" if days_late == 1
+                                                              else f"had a birthday {days_late} days ago")
+        kb = InlineKeyboardMarkup([[InlineKeyboardButton("Yes 🎁", callback_data=f"buy:{tag}:0"),
+                                    InlineKeyboardButton("No", callback_data=f"buy:{tag}:1")]])
+        await bot.send_message(chat, f"🎂 <b>{_e(name)}</b> {when}! Want to buy them a gift?",
+                               parse_mode=ParseMode.HTML, reply_markup=kb)
+        try:
+            kind, val = await wait_for_reply(tag, offset, timeout, bot, toast="👍",
+                                             chosen=lambda i: "✅ Yes" if i == 0 else "No")
+        except TimeoutError:
+            return False
+        yes = (val == 0) if kind == "buy" else str(val).strip().lower().startswith(("y", "sure", "ok", "yes"))
+        await bot.send_message(chat, f"On it: reading your chat with {_e(name)} for gift ideas 🔎" if yes
+                               else f"Okay, skipping {_e(name)}'s birthday.", parse_mode=ParseMode.HTML)
+        return yes
+
+
+def ask_buy_gift(name: str, days_late: int = 0, timeout: float = 900) -> bool:
+    return asyncio.run(a_ask_buy_gift(name, days_late, timeout))
 
 
 if __name__ == "__main__" and "--test" in sys.argv:

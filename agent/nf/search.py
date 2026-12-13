@@ -74,6 +74,48 @@ def load_stores() -> dict[str, list[dict]]:
     return out
 
 
+OPEN_SHIP_EST = float(os.environ.get("NF_OPEN_SHIP_EST", "10"))   # unknown store: assume ~$10 shipping when fitting the budget
+
+
+def _store_name(domain: str) -> str:
+    d = domain.removeprefix("www.").removeprefix("shop.").removeprefix("store.")
+    base = d.split(".")[0]
+    return base[:1].upper() + base[1:]
+
+
+# Shopify product JSON for the page we're on (same origin, read only): /products/<handle>.js
+_PRODUCT_JS = """(async () => {
+  const r = await fetch(location.pathname.replace(/\\/$/, '') + '.js');
+  if (!r.ok) return JSON.stringify({error: r.status});
+  const p = await r.json();
+  const v = (p.variants || []).find(v => v.available) || null;
+  return JSON.stringify({title: p.title, price: (v ? v.price : p.price) / 100, available: !!v,
+    image: p.featured_image || ((p.images || [])[0] || ''), variant: v ? v.id : null});
+})()"""
+
+
+def _product_page(s, url: str, budget: Budget, emit) -> dict | None:
+    """Open a product page found by web search; read its live price and stock from the store itself."""
+    with tracing.span("search.product_page", kind="tool", url=url) as sp:
+        try:
+            s.execute(type="goto", url=url)
+            raw = s.evaluate_js(_PRODUCT_JS)
+            p = json.loads(raw) if isinstance(raw, str) else {}
+        except Exception as ex:
+            sp.output({"error": f"{type(ex).__name__}: {str(ex)[:200]}"})
+            return None
+        sp.output(p)
+        if not p or p.get("error") or not p.get("available") or not p.get("price"):
+            return None
+        if not _fits(float(p["price"]), OPEN_SHIP_EST, budget) or not _claim(url):
+            emit("log", msg=f"{_store_name(_origin(url).split('//')[1])}: ${float(p['price']):.2f} doesn't fit the budget")
+            return None
+        img = p.get("image") or ""
+        if img.startswith("//"):
+            img = "https:" + img
+        return {"title": p["title"], "price": float(p["price"]), "url": url, "image": img, "how": "web search"}
+
+
 def _search_url(store: dict, query: str) -> str:
     u = store["search_url"]
     return u.replace("{q}", quote_plus(query)).replace("{query}", quote_plus(query))
@@ -249,6 +291,42 @@ def _one(idea: dict, budget: Budget, emit) -> Option | None:
         try:
             viewer = getattr(getattr(s, "response", None), "viewer_url", None)
             emit("browser", session_id=s.session_id, viewer_url=viewer, query=query)
+            # -1) web search found real product pages for THIS quote: open each, read live price + stock
+            for url in idea.get("urls") or []:
+                dom = _origin(url).split("//")[1]
+                store = {"name": _store_name(dom), "search_url": f"https://{dom}/search?q={{q}}&type=product",
+                         "platform": "shopify", "tested": [], "ship_est": OPEN_SHIP_EST, "curated": False}
+                emit("log", msg=f"Checking {store['name']}: {url.split('/products/')[-1][:60]}")
+                hit = _product_page(s, url, budget, emit)
+                if hit:
+                    opt = _make(store, hit, ev, s.session_id, False)
+                    emit("log", msg=f"Found {opt.title[:60]} ${opt.price:.2f} at {opt.store} ({time.time()-t0:.0f}s)")
+                    sp.output({"tier": "web_product", **hit, "store": store["name"]})
+                    return opt
+            # 0) open: the stores the idea model named for THIS gift (any Shopify shop; checkout not pre-tested)
+            doms = [_origin(u).split("//")[1] for u in idea.get("urls") or []] + list(idea.get("stores") or [])
+            for dom in list(dict.fromkeys(doms))[:4]:
+                store = {"name": _store_name(dom), "search_url": f"https://{dom}/search?q={{q}}&type=product",
+                         "platform": "shopify", "tested": [], "ship_est": OPEN_SHIP_EST, "curated": False}
+                emit("log", msg=f"Searching {store['name']} for '{query}'")
+                try:
+                    s.execute(type="goto", url=_search_url(store, query))
+                except Exception as ex:
+                    emit("log", level="warn", msg=f"{store['name']} did not load: {type(ex).__name__}")
+                    continue
+                hit = _shopify_search(s, store, query, budget, emit)
+                if hit:
+                    if not hit.get("image"):
+                        try:
+                            s.execute(type="goto", url=hit["url"])
+                            img = str(s.evaluate_js(_IMG_JS) or "").strip().strip('"')
+                            hit["image"] = "" if img in ("null", "undefined") else img
+                        except Exception:
+                            pass
+                    opt = _make(store, hit, ev, s.session_id, False)
+                    emit("log", msg=f"Found {opt.title[:60]} ${opt.price:.2f} at {opt.store} ({time.time()-t0:.0f}s)")
+                    sp.output({"tier": "open_store", **hit, "store": store["name"]})
+                    return opt
             # 1) curated stores: live search (category-level match is enough)
             for store in curated:
                 emit("log", msg=f"Searching {store['name']} for '{query}' (max ${budget.target:.0f} incl. ~${store['ship_est']:.0f} shipping)")
@@ -306,6 +384,7 @@ def _one(idea: dict, budget: Budget, emit) -> Option | None:
                 s.stop()
             except Exception:
                 pass
+            emit("browser", session_id=s.session_id, viewer_url=None, closed=True)
 
 
 def search(ideas: list[dict], budget: Budget, emit=None) -> list[Option]:
@@ -317,7 +396,7 @@ def search(ideas: list[dict], budget: Budget, emit=None) -> list[Option]:
             _taken.clear()
         # Deadline for the whole search: a slow idea is dropped instead of holding up every card.
         # Its thread still stops its Notte session in finally.
-        deadline = time.time() + float(os.environ.get("NF_SEARCH_DEADLINE_S", "45"))
+        deadline = time.time() + float(os.environ.get("NF_SEARCH_DEADLINE_S", "75"))
         ex = ThreadPoolExecutor(max_workers=MAX_SESSIONS)
         try:
             futs = [tracing.submit(ex, _one, idea, budget, emit) for idea in ideas]
@@ -334,7 +413,6 @@ def search(ideas: list[dict], budget: Budget, emit=None) -> list[Option]:
         # final guard pass (belt and braces): nothing over budget leaves this module
         opts = [o for o in opts if check_price(o.price, budget, what="option_final").allowed]
         # checkout-tested stores first (stable), so run.py's default pick lands on a store checkout can finish
-        opts.sort(key=lambda o: not getattr(o, "checkout_tested", False))
         sp.output([{"title": o.title, "price": o.price, "store": o.store} for o in opts])
         return opts
 

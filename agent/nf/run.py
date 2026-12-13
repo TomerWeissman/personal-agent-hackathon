@@ -198,9 +198,23 @@ def run(trigger: Trigger, args) -> Receipt:
             return None
 
         step(6, "Checkout", store=chosen.store)
-        with tracing.span("checkout", kind="tool", url=chosen.url, price=chosen.price, cap=budget.cap) as s:
-            receipt = do_checkout(chosen, budget)
-            s.output(to_dict(receipt))
+        left = [o for o in options if o is not chosen]
+        for attempt in range(3):
+            with tracing.span("checkout", kind="tool", url=chosen.url, price=chosen.price, cap=budget.cap, attempt=attempt) as s:
+                receipt = do_checkout(chosen, budget)
+                s.output(to_dict(receipt))
+            # a shop whose checkout didn't go through: say so and let Tomer pick one of the other cards
+            if receipt.status in ("paid_test_mode", "held_over_budget") or not (args.bot and left and _mod("bot")):
+                break
+            emit("log", level="warn", msg=f"{chosen.store} checkout didn't go through ({(receipt.proof or {}).get('reason', receipt.status)}); offering the others")
+            try:
+                chosen = _mod("bot").send_options_and_wait(
+                    left, header=f"{chosen.store}'s checkout didn't go through. Pick another one:")
+            except Exception as e:
+                emit("log", level="warn", msg=f"no second pick ({type(e).__name__})")
+                break
+            left = [o for o in left if o is not chosen]
+            step(6, "Checkout", store=chosen.store)
 
         step(7, "Receipt")
         d = to_dict(receipt); d["option"]["evidence"]["signal"] = d["option"]["evidence"].pop("kind", "")

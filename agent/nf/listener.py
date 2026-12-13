@@ -119,6 +119,9 @@ def _pipeline(trigger: Trigger):
         if not hit:
             bot.send_text(f"Okay, skipping {trigger.friend_name}'s birthday."); return
         trigger.friend_name = (hit["first"] or hit["name"]).split()[0]; trigger.chat_id = hit["id"]
+    if not bot.ask_buy_gift(trigger.friend_name, trigger.days_late):
+        from nf.events import emit
+        emit("log", msg=f"Tomer said no to a gift for {trigger.friend_name}"); return
     args = type("A", (), {"bot": True, "pick": 1})()
     nfrun.tracing.init()
     try: nfrun.run(trigger, args)

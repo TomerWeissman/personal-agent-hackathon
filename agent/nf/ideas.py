@@ -74,6 +74,109 @@ Rules:
 - why: one short sentence linking the gift to the quote."""
 
 
+SYSTEM_OPEN = """You pick birthday gifts for a friend of the user. You get numbered evidence lines quoted from the friend's own chat messages.
+The gifts must be TRULY tailored to THIS person: each one should only make sense for someone who said that exact line. Use the
+specifics they mention (a place, team, food, hobby, brand, trip, thing they lack or broke). Never generic gifts (mugs, candles,
+socks, gift cards, chocolates) unless the quote itself is about that.
+Return JSON: {"ideas": [{"evidence_index": int, "product": str, "query": str, "stores": [str, ...], "why": str}, ...]} with EXACTLY 3 ideas.
+Rules:
+- Each idea uses a DIFFERENT evidence line. Prefer the most specific, gift-worthy lines.
+- product: the specific physical product you'd buy (e.g. "Tonkotsu ramen kit with chashu seasoning").
+- query: 1-3 plain words the store's own search box will match (e.g. "ramen kit", "trail running vest", "Arsenal scarf").
+- stores: 4 web domains (e.g. "shop.example.com") of real online shops that sell this, run on Shopify, and ship in the US.
+  Prefer independent brands and specialty shops (their own Shopify store). Never Amazon, Target, Walmart, Etsy, eBay or big-box sites.
+- The product must sell for well under the max price in USD (shipping is added on top). It ships; no experiences or travel.
+- why: one short sentence linking the gift to the quote."""
+
+
+WEB_MODEL = os.environ.get("NF_WEB_MODEL", "gpt-4.1")
+WEB_PROMPT = """You are shopping on the web for a birthday gift for {friend}. The gift must be as tailored as possible: it should
+only make sense for someone who said this, in their own chat with the user ({date}):
+  "{quote}"
+Gift direction: {product} (why: {why}).
+Search the web and find 3 REAL products that fit this person specifically (use the exact places, foods, teams, hobbies, brands
+they mention). Each must be sold on the maker's or a specialty shop's OWN website running on Shopify (product URLs look like
+https://<shop>/products/<handle>), in stock, shipping to the US, priced at most ${max_item:.0f} USD. Never Amazon, Etsy, eBay,
+Target, Walmart or big-box sites. No gift cards, experiences or travel.
+Reply with ONLY a JSON object, no prose: {{"products": [{{"name": str, "url": str, "price": number, "why": str}}, ...]}}"""
+
+
+def _web_find(friend: str, idea: dict, budget: Budget) -> list[dict]:
+    """One web search per idea: real product pages for THIS quote. Returns [{name, url, price, why}]."""
+    import re as _re
+    from openai import OpenAI
+    e = idea["evidence"]
+    prompt = WEB_PROMPT.format(friend=friend, date=e.date, quote=e.quote, product=idea.get("product") or idea["query"],
+                               why=idea.get("why", ""), max_item=max(5.0, budget.target - 10))
+    with tracing.span("ideas.web_search", kind="llm", model=WEB_MODEL, quote=e.quote, direction=idea.get("product")) as sp:
+        r = OpenAI().responses.create(model=WEB_MODEL, tools=[{"type": "web_search_preview"}], input=prompt)
+        txt = r.output_text or ""
+        m = _re.search(r"\{.*\}", txt, _re.S)
+        try:
+            prods = json.loads(m.group(0)).get("products", []) if m else []
+        except Exception:
+            prods = []
+        out = []
+        for p in prods:
+            url = str(p.get("url", "")).split("?")[0].split("#")[0]
+            if "/products/" in url and url.startswith("https://") and not any(
+                    b in url for b in ("amazon.", "etsy.", "ebay.", "target.", "walmart.")):
+                out.append({"name": str(p.get("name", ""))[:120], "url": url, "price": p.get("price"), "why": p.get("why", "")})
+        sp.output(out)
+        return out[:3]
+
+
+def _with_web(friend: str, out: list[dict], budget: Budget) -> list[dict]:
+    """Adds 'urls' (real product pages found by web search) to each idea, searches run in parallel."""
+    if os.environ.get("NF_WEB_SEARCH", "1") == "0" or not out:
+        return out
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=len(out)) as ex:
+        futs = [tracing.submit(ex, _web_find, friend, d, budget) for d in out]
+        for d, f in zip(out, futs):
+            try:
+                found = f.result(timeout=float(os.environ.get("NF_WEB_SEARCH_TIMEOUT_S", "60")))
+            except Exception:
+                found = []
+            d["urls"] = [p["url"] for p in found]
+            d["web"] = found
+    return out
+
+
+def _open_ideas(friend: str, evidence: list[Evidence], budget: Budget, n: int, sp) -> list[dict]:
+    """No fixed categories: a specific product + candidate Shopify stores per evidence line."""
+    from openai import OpenAI
+    lines = "\n".join(f"{i}. [{e.date}] {e.sender}: \"{e.quote}\" (angle: {e.gift_angle})" for i, e in enumerate(evidence))
+    user = f"Friend: {friend}\nMax price per gift: ${budget.target:.0f} USD (hard cap ${budget.cap:.0f})\n\nEvidence:\n{lines}"
+    r = OpenAI().chat.completions.create(
+        model=MODEL, temperature=0.5, response_format={"type": "json_object"},
+        messages=[{"role": "system", "content": SYSTEM_OPEN}, {"role": "user", "content": user}])
+    raw = json.loads(r.choices[0].message.content).get("ideas", [])
+    cats, out, used = categories(), [], set()
+    for it in raw:
+        try:
+            idx = int(it["evidence_index"])
+        except Exception:
+            continue
+        q = str(it.get("query", "")).strip()
+        if idx in used or not (0 <= idx < len(evidence)) or not q:
+            continue
+        used.add(idx)
+        stores = [str(d).strip().lower().removeprefix("https://").removeprefix("http://").split("/")[0]
+                  for d in (it.get("stores") or []) if str(d).strip()]
+        stores = [d for d in stores if "." in d and not any(b in d for b in ("amazon.", "target.", "walmart.", "etsy.", "ebay."))]
+        e = evidence[idx]
+        out.append({"query": q, "product": str(it.get("product", "")).strip(), "stores": stores[:4],
+                    # curated category only as a fallback if none of the open stores has it
+                    "category": guess_category(f"{q} {e.quote} {e.gift_angle}", cats) or "other",
+                    "max_price": float(budget.target), "evidence": e, "why": it.get("why", "")})
+        if len(out) == n:
+            break
+    sp.output([{"query": d["query"], "product": d["product"], "stores": d["stores"], "evidence": d["evidence"].quote}
+               for d in out])
+    return out
+
+
 def _fallback(evidence: list[Evidence], budget: Budget, cats: list[str], n: int = 3) -> list[dict]:
     """Keyword mapping; evidence lines that fit no category are skipped."""
     out = []
@@ -96,6 +199,13 @@ def ideas(friend: str, evidence: list[Evidence], budget: Budget, n: int = 3) -> 
         if not evidence:
             sp.output({"ideas": [], "reason": "no evidence"})
             return []
+        if os.environ.get("NF_IDEAS_MODE", "open") == "open":
+            try:
+                out = _open_ideas(friend, evidence, budget, n, sp)
+                if out:
+                    return _with_web(friend, out, budget)
+            except Exception as ex:
+                sp.set(open_error=f"{type(ex).__name__}: {ex}"[:300])
         lines = "\n".join(f"{i}. [{e.date}] {e.sender}: \"{e.quote}\" (angle: {e.gift_angle})" for i, e in enumerate(evidence))
         user = (f"Friend: {friend}\nMax price per gift: ${budget.target:.0f} USD (hard cap ${budget.cap:.0f})\n"
                 f"Allowed categories: {', '.join(cats)}\nCategory stores and products:\n{catalog_hints()}\n\nEvidence:\n{lines}")

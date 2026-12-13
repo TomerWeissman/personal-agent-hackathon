@@ -6,59 +6,64 @@
 <title>nf · browsers</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; background: #0a0a0a; color: #c8c8c8; font: 14px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; }
-  .bar { display: flex; gap: 16px; padding: 6px 12px; border-bottom: 1px solid #262626; background: #111; color: #8a8a8a; }
-  .bar b { color: #e6e6e6; font-weight: 500; }
-  .ok { color: #4ec96b; } .err { color: #f05252; }
-  #grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 8px; padding: 8px; }
-  .tile { border: 1px solid #262626; background: #0f0f0f; display: flex; flex-direction: column; }
-  .head { display: flex; gap: 12px; padding: 4px 8px; border-bottom: 1px solid #262626; color: #8a8a8a; white-space: nowrap; overflow: hidden; }
-  .head .id { color: #e6e6e6; }
-  .view { position: relative; aspect-ratio: 16 / 10; background: #000; }
-  .view iframe { width: 100%; height: 100%; border: 0; pointer-events: none; }
-  .view .block { position: absolute; inset: 0; }
-  .mock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #555; border: 1px dashed #262626; margin: 12px; }
-  .tile.closed .view { opacity: .3; }
+  body { margin: 0; background: #0a0a0a; color: #8a8a8a; font: 12px/1.4 ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 6px; padding: 6px; }
+  .tile { position: relative; border: 1px solid #262626; background: #000; overflow: hidden; aspect-ratio: 1266 / 640; }
+  /* Notte's viewer is drawn at 1280x800; its own header, URL bar and padding (top 126px) and scrollbar (right 14px) are cropped off */
+  .tile iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .tile .block { position: absolute; inset: 0; }
+  .tile .q { position: absolute; left: 0; bottom: 0; padding: 2px 6px; background: rgba(10,10,10,.8); color: #c8c8c8; }
+  .tile .q:empty { display: none; }
+  .mock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #555; }
   #empty { padding: 12px; color: #555; }
 </style>
 </head>
 <body>
-<div class="bar"><b>nf / browsers</b><span>provider=notte</span><span id="count">sessions=0</span><span>mode=view_only</span></div>
 <div id="grid"></div>
-<div id="empty">waiting for sessions…</div>
+<div id="empty">waiting for browsers…</div>
 <script>
 {
   const preview = location.protocol === 'file:' || location.search.includes('demo');
-  const grid = document.getElementById('grid'), empty = document.getElementById('empty'), count = document.getElementById('count');
+  const CROP_TOP = 126, VIEW_W = 1266;
+  const STALE_MS = 5 * 60 * 1000;   // safety: a browser that never reports closed goes away after 5 min
+  const grid = document.getElementById('grid'), empty = document.getElementById('empty');
   const tiles = {};
+  const fit = t => {
+    const f = t.querySelector('iframe'); if (!f) return;
+    f.style.transform = `scale(${t.clientWidth / VIEW_W}) translateY(-${CROP_TOP}px)`;
+  };
+  const ro = new ResizeObserver(es => es.forEach(e => fit(e.target)));
+  const drop = id => {
+    const t = tiles[id]; if (!t) return;
+    clearTimeout(t._stale); ro.unobserve(t); t.remove(); delete tiles[id];
+    empty.style.display = Object.keys(tiles).length ? 'none' : '';
+  };
   const upsert = ev => {
     if (ev.kind !== 'browser' || !ev.session_id) return;
-    let t = tiles[ev.session_id];
+    const id = ev.session_id;
+    if (ev.closed) return drop(id);              // finished browser: close its tile right away
+    let t = tiles[id];
     if (!t) {
-      t = tiles[ev.session_id] = document.createElement('div');
+      t = tiles[id] = document.createElement('div');
       t.className = 'tile';
-      t.innerHTML = '<div class="head"><span class="id"></span><span class="st"></span><span class="q"></span></div><div class="view"><div class="block"></div></div>';
-      t.querySelector('.id').textContent = ev.session_id.slice(0, 8);
-      grid.prepend(t);
+      t.innerHTML = '<div class="block"></div><div class="q"></div>';
+      grid.prepend(t); ro.observe(t);
+      Object.keys(tiles).filter(k => ![...grid.children].slice(0, 3).includes(tiles[k])).forEach(drop);  // 3 newest
     }
-    const view = t.querySelector('.view');
-    if (ev.viewer_url && !view.querySelector('iframe')) {
-      const f = document.createElement('iframe'); f.src = ev.viewer_url; f.title = 'live browser ' + ev.session_id.slice(0, 8);
-      view.prepend(f);
+    if (ev.viewer_url && !t.querySelector('iframe')) {
+      const f = document.createElement('iframe'); f.src = ev.viewer_url; f.title = 'live browser';
+      t.prepend(f); fit(t);
     }
-    if (ev.mock && !view.querySelector('.mock')) { const m = document.createElement('div'); m.className = 'mock'; m.textContent = ev.mock; view.prepend(m); }
-    if (ev.query) t.querySelector('.q').textContent = 'q="' + ev.query + '"';
-    const st = t.querySelector('.st');
-    st.textContent = ev.closed ? 'closed' : 'live'; st.className = 'st ' + (ev.closed ? 'err' : 'ok');
-    t.classList.toggle('closed', !!ev.closed);
-    [...grid.children].slice(3).forEach(el => el.remove());   // 3 newest on screen
-    count.textContent = 'sessions=' + Object.keys(tiles).length;
+    if (ev.mock && !t.querySelector('.mock')) { const m = document.createElement('div'); m.className = 'mock'; m.textContent = ev.mock; t.prepend(m); }
+    const label = ev.query || (ev.purpose === 'checkout' ? 'checkout' : '');
+    if (label) t.querySelector('.q').textContent = label;
+    clearTimeout(t._stale); t._stale = setTimeout(() => drop(id), STALE_MS);
     empty.style.display = 'none';
   };
   if (preview) {
-    [{ session_id: '0eb8d0e9c2', query: 'checkout MTC Kitchen', mock: 'notte live view' },
-     { session_id: '55576a50bb', query: 'hiking socks', mock: 'notte live view' },
-     { session_id: '8c2f548f1d', query: 'ramen spoons', mock: 'notte live view', closed: true }]
+    [{ session_id: 'a1', purpose: 'checkout', mock: 'live page' },
+     { session_id: 'b2', query: 'ramen kit', mock: 'live page' },
+     { session_id: 'c3', query: 'trail running vest', mock: 'live page' }]
       .forEach(e => upsert({ kind: 'browser', ...e }));
   } else {
     const es = new EventSource('/events');
