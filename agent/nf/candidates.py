@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError, as_completed
 from urllib.parse import urlsplit
@@ -59,10 +60,14 @@ JUDGE = """You choose birthday gifts for {friend}. Below are quotes from {friend
 found on the web. Score each candidate 1-10 for how much {friend} would be delighted to get it AS A BIRTHDAY
 GIFT from a friend, given what they said. High: clearly tailored to something specific they said, thoughtful, giftable, fun.
 Low: generic, a chore item, odd or awkward as a gift, only loosely related to the quote, or a product that doesn't match its quote.
-Return JSON: {{"scores": [{{"i": int, "score": int, "why": "one short sentence a friend would say about why it suits {friend}"}}]}}"""
+7+ means a gift you'd be proud to give; below 7 means not good enough to show.
+If the buyer added a note about {friend}, it is the strongest signal: candidates that follow it AND fit {friend} score higher,
+and set "follows_note" true only for those.
+"why" is one short, warm, positive sentence a friend would say about why it suits {friend} (no doubts or caveats in it).
+Return JSON: {{"scores": [{{"i": int, "score": int, "follows_note": bool, "why": "..."}}]}}"""
 
 
-def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: str = "") -> list[dict]:
+def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: str = "", notes: list[str] | None = None) -> list[dict]:
     from openai import OpenAI
     quotes = "\n".join(f"- [{e.date}] \"{e.quote}\"" for e in evidence)
     items = "\n".join(f"{i}. {c['opt'].title} · {c['opt'].store} · ${c['opt'].price:.2f} · for the quote \"{c['opt'].evidence.quote}\""
@@ -73,6 +78,7 @@ def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: st
                 model=os.environ.get("NF_JUDGE_MODEL", "gpt-4.1"), temperature=0, response_format={"type": "json_object"},
                 messages=[{"role": "system", "content": JUDGE.format(friend=friend)},
                           {"role": "user", "content": (f"Who {friend} is:\n{profile}\n\n" if profile else "")
+                                                            + (f"Buyer's note about {friend}: " + " / ".join(f'"{n}"' for n in notes) + "\n\n" if notes else "")
                                                             + f"Quotes:\n{quotes}\n\nCandidates:\n{items}"}])
             scores = {int(s["i"]): s for s in json.loads(r.choices[0].message.content).get("scores", [])}
         except Exception as ex:
@@ -81,8 +87,17 @@ def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: st
         for i, c in enumerate(cands):
             s = scores.get(i, {})
             c["score"], c["why"] = int(s.get("score", 5)), str(s.get("why", ""))
+            c["note"] = bool(notes) and bool(s.get("follows_note"))
         sp.output([{"title": c["opt"].title, "store": c["opt"].store, "score": c["score"], "why": c["why"]} for c in cands])
     return cands
+
+
+def _alike(a: str, b: str) -> bool:
+    """Near-identical products (two pink water bottles): don't offer both."""
+    stop = {"with", "and", "for", "the", "set", "of", "a", "oz", "pink", "gift"}
+    wa = {w for w in re.findall(r"[a-z]{3,}", a.lower()) if w not in stop}
+    wb = {w for w in re.findall(r"[a-z]{3,}", b.lower()) if w not in stop}
+    return bool(wa and wb) and len(wa & wb) / min(len(wa), len(wb)) >= 0.5
 
 
 def _show(opt: Option, emit, seconds: float = 45) -> None:
@@ -232,23 +247,29 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
             return []
 
         # 5. judge for birthday fit; best per quote first, a second gift for one quote only if it's really good
-        _judge(friend, evidence, ok, profile)
+        _judge(friend, evidence, ok, profile, notes)
         ok.sort(key=lambda c: -(c["score"] + (1 if c["verified"] else 0)))   # verified with the store ranks a bit higher
         top, used = [], set()
+        if notes:                                     # Tomer's note: up to 2 picks follow it (any quote), then variety
+            for c in ok:
+                if c["note"] and c["score"] >= 6 and len(top) < 2 and not any(_alike(c["opt"].title, t["opt"].title) for t in top):
+                    top.append(c); used.add(c["opt"].evidence.quote)
         for c in ok:                                  # 3 different quotes first
-            if c["opt"].evidence.quote not in used and c["score"] >= 6:
+            if len(top) == 3:
+                break
+            if c not in top and c["opt"].evidence.quote not in used and c["score"] >= 7:
                 top.append(c); used.add(c["opt"].evidence.quote)
             if len(top) == 3:
                 break
         for c in ok:                                  # a different quote with an OK gift beats a duplicate
             if len(top) == 3:
                 break
-            if c not in top and c["opt"].evidence.quote not in used and c["score"] >= 5:
+            if c not in top and c["opt"].evidence.quote not in used and c["score"] >= 6:
                 top.append(c); used.add(c["opt"].evidence.quote)
         for c in ok:                                  # only if fewer than 3 quotes have a good gift
             if len(top) == 3:
                 break
-            if c not in top and c["score"] >= 8:
+            if c not in top and c["score"] >= 8 and not any(_alike(c["opt"].title, t["opt"].title) for t in top):
                 top.append(c)
         for c in top:
             _show(c["opt"], emit)
