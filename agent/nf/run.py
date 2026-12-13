@@ -194,6 +194,7 @@ def run(trigger: Trigger, args) -> Receipt:
 
         step(5, "Waiting for Tomer's pick")
         chosen = None
+        notes: list[str] = []   # things Tomer adds about the friend before buying ("actually he likes coffee mugs")
         for round_ in range(3):  # up to 2 overrides ("no, actually buy him X")
             try:
                 with tracing.span("pick", n_options=len(options), round=round_) as s:
@@ -203,9 +204,23 @@ def run(trigger: Trigger, args) -> Receipt:
             except Exception as e:
                 if type(e).__name__ != "Override":
                     raise
-                with tracing.span("override", kind="tool", text=e.text) as s:
-                    ideas = override_ideas(e.text, trigger.friend_name, budget)
-                    options = get_options(ideas, budget)
+                notes.append(e.text)
+                with tracing.span("override", kind="tool", text=e.text, notes=notes) as s:
+                    options = []
+                    if os.environ.get("NF_PIPELINE", "fast") != "search" and _mod("candidates"):
+                        # Tomer's note joins everything we know about the friend: same fast search, his note first
+                        emit("log", msg=f"Tomer added: \"{e.text}\". Searching again with that in mind "
+                                        f"(budget ${budget.target:.0f}, cap ${budget.cap:.0f})")
+                        note_ev = Evidence(quote=e.text, date=dt.date.today().isoformat(), sender="Tomer", kind="likes",
+                                           msg_id=0, gift_angle="what Tomer just said about them")
+                        try:
+                            options = _mod("candidates").find(trigger.friend_name, [note_ev] + list(evidence), budget,
+                                                              emit, step, notes=notes)
+                        except Exception as ex:
+                            emit("log", level="warn", msg=f"search with Tomer's note failed ({type(ex).__name__})")
+                    if not options:
+                        ideas = override_ideas(e.text, trigger.friend_name, budget)
+                        options = get_options(ideas, budget)
                     s.output([to_dict(o) for o in options])
                 if not options:
                     emit("error", msg=f"Nothing within budget for '{e.text}'")

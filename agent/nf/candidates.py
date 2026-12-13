@@ -135,7 +135,7 @@ def _rehearse(opt: Option, budget: Budget, emit) -> dict:
     return {"opt": opt, "ok": ok, "total": r.total, "reason": reason}
 
 
-def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None) -> list[Option]:
+def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None, notes: list[str] | None = None) -> list[Option]:
     from nf import ideas as ideas_mod
     step = step or (lambda n, title, **k: emit("step", n=n, title=title, **k))
     evidence = [e if isinstance(e, Evidence) else Evidence.from_dict(e) for e in evidence]
@@ -147,6 +147,13 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None)
         pass
     if profile:
         emit("log", msg=f"profile: {profile[:160]}")
+    if notes:
+        # Tomer knows them: his notes are the strongest signal, read together with everything from the chat
+        profile = (profile + "\n\n" if profile else "") + (
+            "MOST IMPORTANT, Tomer (who is buying the gift) just said about them: "
+            + " / ".join(f'"{n}"' for n in notes)
+            + ". At least 2 of the ideas must follow this, made personal with what the chat shows about them "
+              "(e.g. not any mug, but a mug that fits their interests).")
     with tracing.span("candidates.find", kind="tool", friend=friend, budget=budget.target) as root:
         # 1-2. gift directions from the friend's own quotes, then web search for real product pages
         with tracing.span("ideas.open", kind="llm") as sp:
