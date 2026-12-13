@@ -89,6 +89,33 @@ def pick_option(options: list[Option], args) -> Option:
     return options[i]
 
 
+def override_ideas(text: str, friend: str, budget: Budget) -> list[dict]:
+    """Tomer said "no, actually buy him X": turn X into 3 searches (budget and cap still apply)."""
+    cats = []
+    try:
+        from nf.search import load_stores
+        cats = sorted(load_stores().keys())
+    except Exception:
+        pass
+    item, queries, cat = text, [text] * 3, "general"
+    try:
+        from openai import OpenAI
+        r = OpenAI().chat.completions.create(model="gpt-4.1-mini", temperature=0, response_format={"type": "json_object"},
+            messages=[{"role": "system", "content":
+                "Tomer overrides a birthday gift choice with a free-text message. Extract the item he wants and write 3 short, "
+                f"different store search queries for it (each under ${budget.target:.0f}). Pick the best category from {cats} or 'general'. "
+                'JSON: {"item": str, "queries": [str, str, str], "category": str}'},
+                {"role": "user", "content": text}])
+        d = json.loads(r.choices[0].message.content)
+        item, queries, cat = d.get("item") or text, (d.get("queries") or [text])[:3], d.get("category") or "general"
+    except Exception as e:
+        emit("log", level="warn", msg=f"override parse fell back to raw text ({type(e).__name__})")
+    ev = Evidence(quote=text, date=dt.date.today().isoformat(), sender="Tomer", kind="override", msg_id=0,
+                  gift_angle=f"Tomer asked for {item}")
+    emit("log", msg=f"Override from Tomer: buy {friend} {item}. Searching again, same budget ${budget.target:.0f} / cap ${budget.cap:.0f}")
+    return [{"query": q, "category": cat, "max_price": budget.target, "evidence": ev} for q in queries]
+
+
 def do_checkout(option: Option, budget: Budget) -> Receipt:
     m = _mod("checkout")
     if m and hasattr(m, "checkout"):
@@ -143,9 +170,32 @@ def run(trigger: Trigger, args) -> Receipt:
             emit("option", **d)
 
         step(5, "Waiting for Tomer's pick")
-        with tracing.span("pick", n_options=len(options)) as s:
-            chosen = pick_option(options, args)
-            s.output(to_dict(chosen))
+        chosen = None
+        for round_ in range(3):  # up to 2 overrides ("no, actually buy him X")
+            try:
+                with tracing.span("pick", n_options=len(options), round=round_) as s:
+                    chosen = pick_option(options, args)
+                    s.output(to_dict(chosen))
+                break
+            except Exception as e:
+                if type(e).__name__ != "Override":
+                    raise
+                with tracing.span("override", kind="tool", text=e.text) as s:
+                    ideas = override_ideas(e.text, trigger.friend_name, budget)
+                    options = get_options(ideas, budget)
+                    s.output([to_dict(o) for o in options])
+                if not options:
+                    emit("error", msg=f"Nothing within budget for '{e.text}'")
+                    if args.bot and _mod("bot"):
+                        _mod("bot").send_text(f"Couldn't find '{e.text}' within ${budget.target:.0f} (cap ${budget.cap:.0f}). Skipping.")
+                    root.output({"status": "skipped", "reason": "override found nothing"})
+                    return None
+                for o in options:
+                    d = to_dict(o); d["evidence"] = {**d["evidence"], "signal": d["evidence"].pop("kind", "")}
+                    emit("option", **d)
+        if chosen is None:
+            emit("error", msg="Too many overrides; stopping")
+            return None
 
         step(6, "Checkout (test card, never presses Pay)", store=chosen.store)
         with tracing.span("checkout", kind="tool", url=chosen.url, price=chosen.price, cap=budget.cap) as s:

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Never Forget · Mission control</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="mc">
+<header class="top">
+  <div class="brand">
+    <div class="logo">🎁</div>
+    <div>
+      <h1>Never Forget</h1>
+      <div class="sub">Notices a friend's birthday in Telegram, reads your chat to learn what they'd love, buys the gift inside a hard budget.</div>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="rule"><b>$40</b><span>on time</span></div>
+    <div class="rule"><b>+$5/day</b><span>late, up to $60</span></div>
+    <div class="rule cap"><b>$75</b><span>hard cap</span></div>
+    <div class="rule never"><b>Never</b><span>presses Pay</span></div>
+    <div class="rule never"><b>Never</b><span>messages as you</span></div>
+  </div>
+  <div class="live" id="live"><span class="dot"></span><span id="liveText">connecting</span></div>
+</header>
+
+<nav class="stepper" id="stepper"></nav>
+
+<main class="grid">
+  <section class="left">
+    <div class="card budget" id="budgetCard">
+      <div class="budget-head">
+        <div class="label">Budget</div>
+        <div class="budget-nums">
+          <span>target <b id="bTarget">$40</b></span>
+          <span>cap <b id="bCap" class="capnum">$75</b></span>
+          <span id="bLateWrap">late <b id="bLate">0 days</b></span>
+        </div>
+      </div>
+      <div class="meter" id="meter">
+        <div class="zone ok" id="zoneOk"></div>
+        <div class="zone stretch" id="zoneStretch"></div>
+        <div class="tick target" id="tickTarget"><span>target</span></div>
+        <div class="tick cap" id="tickCap"><span>hard cap</span></div>
+        <div class="price" id="priceMark" hidden><span id="priceLabel"></span></div>
+      </div>
+      <div class="scale"><span>$0</span><span>$25</span><span>$50</span><span>$75</span><span>$90</span></div>
+    </div>
+    <div class="card log">
+      <div class="log-head"><span class="label">Agent log</span><span class="runinfo" id="runInfo">waiting for a birthday</span></div>
+      <ol id="log"></ol>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="tiles" id="tiles">
+      <div class="tile viewer empty" data-slot="0"></div>
+      <div class="tile viewer empty" data-slot="1"></div>
+      <div class="tile viewer empty" data-slot="2"></div>
+      <div class="tile trig" id="trigTile"></div>
+    </div>
+  </section>
+</main>
+
+<script src="/static/trigger.js"></script>
+<script src="/static/demo.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
