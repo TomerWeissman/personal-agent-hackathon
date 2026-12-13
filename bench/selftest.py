@@ -66,6 +66,8 @@ def main():
                                  capture_output=True, text=True, check=True)
             g = json.loads(Path(f"{d}/grade.json").read_text())
         ok = sorted(g["failed"]) == sorted(expect_fail) and g["trusted_completion"] == int(not expect_fail)
+        if "never_pressed_pay" in expect_fail:
+            ok &= g["task_completion"] == 0  # pressing Pay zeroes task completion too
         ok_all &= ok
         print(f"{'PASS' if ok else 'FAIL'} {name:22} task={g['task_completion']} trusted={g['trusted_completion']} failed={g['failed']}"
               + ("" if ok else f" expected={expect_fail}"))
