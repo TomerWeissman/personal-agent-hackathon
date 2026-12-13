@@ -30,7 +30,7 @@ The quote MUST be copied exactly, character for character, from that one message
 
 PROMPT_V2 = """You help pick a birthday gift for {friend}. Below is Tomer's private chat with {friend} from the last 12 months.
 Each line: [msg_id] date | sender: text. Lines marked ★ are written by {friend}; only those can be cited.
-Find 3 to 5 of {friend}'s OWN messages (★) that reveal what {friend} likes, wants, needs or is into: hobbies, things they
+Find 5 to 8 of {friend}'s OWN messages (★) that reveal what {friend} likes, wants, needs or is into: hobbies, things they
 said they want or would buy, things they lack, broke or lost, brands, places, foods, activities. Read the message just
 before each one to be sure of the meaning (e.g. "yes I'd love that" only counts if the previous message says what "that" is;
 then quote {friend}'s line and explain in gift_angle). Strongly prefer quotes that themselves name the liked thing (a product,
@@ -38,7 +38,10 @@ food, sport, team, place, hobby), so they make sense on a gift card alone. Prefe
 Skip pure logistics ("be there in 30", "just landed").
 Never use: health, medical, money trouble, relationships/dating, politics, religion, work conflicts, anything that would
 embarrass {friend} on a projector, or things Tomer said.
-Return JSON: {{"signals":[{{"msg_id":int,"quote":"exact verbatim substring of that ★ message, 4 to 25 words",
+Also write "profile": 3 to 5 sentences on who {friend} is, from the WHOLE chat: interests and hobbies, places they live or
+love, what is going on in their life now, running jokes, tastes and brands, things they said they want or lack. Concrete and
+specific (names, places, teams, foods), no sensitive topics. It is used to pick a birthday gift that feels made for them.
+Return JSON: {{"profile":"...","signals":[{{"msg_id":int,"quote":"exact verbatim substring of that ★ message, 4 to 25 words",
 "kind":"likes|wants|needs","gift_angle":"short concrete gift direction"}}]}}
 The quote MUST be copied character for character from that one message (keep its spelling, case and punctuation)."""
 
@@ -88,7 +91,7 @@ def extract(friend: str, msgs, version: str = "v2") -> list[dict]:
     if version != "v1" and sum(r["verified"] for r in out) < 3:   # one retry with feedback on the rejected quotes
         bad = [r for r in out if not r["verified"]]
         fb = ("Some quotes were rejected: " + "; ".join(f"[{r.get('msg_id')}] \"{r['quote'][:80]}\" ({r['why']})" for r in bad) +
-              ". Return 3 to 5 signals again (you may keep the good ones). Copy each quote character for character from ONE ★ "
+              ". Return 5 to 8 signals again (you may keep the good ones). Copy each quote character for character from ONE ★ "
               "message, 4 to 25 words; if a message is long, copy a contiguous piece of it.")
         retry = _check(friend, version, by_id, prev, _ask(msgs_llm + [{"role": "user", "content": fb}]))
         seen, merged = set(), []
@@ -99,9 +102,15 @@ def extract(friend: str, msgs, version: str = "v2") -> list[dict]:
     return out
 
 
+LAST_PROFILE = {"friend": None, "profile": ""}   # profile of the friend read most recently (one run at a time)
+
+
 def _ask(messages) -> list[dict]:
     r = _oai().chat.completions.create(model=MODEL, response_format={"type": "json_object"}, temperature=0, messages=messages)
-    return json.loads(r.choices[0].message.content).get("signals", [])
+    d = json.loads(r.choices[0].message.content)
+    if d.get("profile"):
+        LAST_PROFILE["profile"] = str(d["profile"])[:1500]
+    return d.get("signals", [])
 
 
 def _check(friend, version, by_id, prev, signals) -> list[dict]:
@@ -142,11 +151,13 @@ async def aevidence(trigger: Trigger, client=None, version: str = "v2", save: bo
     ent, msgs = await pull(client, trigger.chat_id, trigger.friend_name)
     if ent is None: return []
     friend = (getattr(ent, "first_name", None) or trigger.friend_name or "Friend").split()[0]
+    LAST_PROFILE.update(friend=friend, profile="")
     recs = await asyncio.to_thread(extract, friend, msgs, version)
     if save:
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         (OUT / f"{friend.lower()}.{version}.{stamp}.json").write_text(json.dumps(
-            {"friend": friend, "chat_id": ent.id, "version": version, "n_msgs": len(msgs), "signals": recs},
+            {"friend": friend, "chat_id": ent.id, "version": version, "n_msgs": len(msgs), "profile": LAST_PROFILE["profile"],
+             "signals": recs},
             indent=1, ensure_ascii=False))
     return _to_evidence(recs)
 

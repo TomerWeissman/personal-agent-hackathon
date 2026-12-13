@@ -238,6 +238,11 @@ async def _checkout_async(option: Option, budget: Budget, emit, hold_s: float = 
 
     from nf.checkout_notte import NotteBrowser
 
+    # A store that answers 429 still gets its own back-off (engine recipes). The engine's machine-wide "two stores
+    # said 429 -> every Shopify store rests 30 min" rule protects the server that runs the live checkout API; on the
+    # demo machine it would block every gift for half an hour, so Never Forget turns that one rule off (Tomer, 14:15 PT).
+    from everything_checkout import politeness
+    politeness.PLATFORM_REST_S = int(os.environ.get("NF_PLATFORM_REST_S", "0"))
     config = Config.from_env()
     config.ensure_dirs()
     browser = NotteBrowser()

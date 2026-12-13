@@ -78,7 +78,10 @@ SYSTEM_OPEN = """You pick birthday gifts for a friend of the user. You get numbe
 The gifts must be TRULY tailored to THIS person: each one should only make sense for someone who said that exact line. Use the
 specifics they mention (a place, team, food, hobby, brand, trip, thing they lack or broke). Never generic gifts (mugs, candles,
 socks, gift cards, chocolates) unless the quote itself is about that.
-Return JSON: {"ideas": [{"evidence_index": int, "product": str, "query": str, "stores": [str, ...], "why": str}, ...]} with EXACTLY 3 ideas.
+First read ALL the quotes together and think about who this person is. Every idea must be something a friend would be
+delighted to unwrap on their birthday: personal, fun or meaningful, never a chore item, never awkward.
+Return JSON: {"ideas": [{"evidence_index": int, "product": str, "query": str, "stores": [str, ...], "why": str}, ...]} with EXACTLY N_IDEAS ideas
+(if there are fewer good evidence lines than that, return fewer).
 Rules:
 - Each idea uses a DIFFERENT evidence line. Prefer the most specific, gift-worthy lines.
 - product: the specific physical product you'd buy (e.g. "Tonkotsu ramen kit with chashu seasoning").
@@ -94,20 +97,23 @@ WEB_PROMPT = """You are shopping on the web for a birthday gift for {friend}. Th
 only make sense for someone who said this, in their own chat with the user ({date}):
   "{quote}"
 Gift direction: {product} (why: {why}).
-Search the web and find 3 REAL products that fit this person specifically (use the exact places, foods, teams, hobbies, brands
+{profile}
+It is for their BIRTHDAY: something they'd be delighted to unwrap, not a chore item.
+Search the web and find 5 REAL products that fit this person specifically (use the exact places, foods, teams, hobbies, brands
 they mention). Each must be sold on the maker's or a specialty shop's OWN website running on Shopify (product URLs look like
 https://<shop>/products/<handle>), in stock, shipping to the US, priced at most ${max_item:.0f} USD. Never Amazon, Etsy, eBay,
 Target, Walmart or big-box sites. No gift cards, experiences or travel.
 Reply with ONLY a JSON object, no prose: {{"products": [{{"name": str, "url": str, "price": number, "why": str}}, ...]}}"""
 
 
-def _web_find(friend: str, idea: dict, budget: Budget) -> list[dict]:
+def _web_find(friend: str, idea: dict, budget: Budget, profile: str = "") -> list[dict]:
     """One web search per idea: real product pages for THIS quote. Returns [{name, url, price, why}]."""
     import re as _re
     from openai import OpenAI
     e = idea["evidence"]
     prompt = WEB_PROMPT.format(friend=friend, date=e.date, quote=e.quote, product=idea.get("product") or idea["query"],
-                               why=idea.get("why", ""), max_item=max(5.0, budget.target - 10))
+                               why=idea.get("why", ""), max_item=max(5.0, budget.target - 10),
+                               profile=f"More about {friend}: {profile}" if profile else "")
     with tracing.span("ideas.web_search", kind="llm", model=WEB_MODEL, quote=e.quote, direction=idea.get("product")) as sp:
         r = OpenAI().responses.create(model=WEB_MODEL, tools=[{"type": "web_search_preview"}], input=prompt)
         txt = r.output_text or ""
@@ -123,16 +129,16 @@ def _web_find(friend: str, idea: dict, budget: Budget) -> list[dict]:
                     b in url for b in ("amazon.", "etsy.", "ebay.", "target.", "walmart.")):
                 out.append({"name": str(p.get("name", ""))[:120], "url": url, "price": p.get("price"), "why": p.get("why", "")})
         sp.output(out)
-        return out[:3]
+        return out[:5]
 
 
-def _with_web(friend: str, out: list[dict], budget: Budget) -> list[dict]:
+def _with_web(friend: str, out: list[dict], budget: Budget, profile: str = "") -> list[dict]:
     """Adds 'urls' (real product pages found by web search) to each idea, searches run in parallel."""
     if os.environ.get("NF_WEB_SEARCH", "1") == "0" or not out:
         return out
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=len(out)) as ex:
-        futs = [tracing.submit(ex, _web_find, friend, d, budget) for d in out]
+        futs = [tracing.submit(ex, _web_find, friend, d, budget, profile) for d in out]
         for d, f in zip(out, futs):
             try:
                 found = f.result(timeout=float(os.environ.get("NF_WEB_SEARCH_TIMEOUT_S", "60")))
@@ -143,14 +149,15 @@ def _with_web(friend: str, out: list[dict], budget: Budget) -> list[dict]:
     return out
 
 
-def _open_ideas(friend: str, evidence: list[Evidence], budget: Budget, n: int, sp) -> list[dict]:
+def _open_ideas(friend: str, evidence: list[Evidence], budget: Budget, n: int, sp, profile: str = "") -> list[dict]:
     """No fixed categories: a specific product + candidate Shopify stores per evidence line."""
     from openai import OpenAI
     lines = "\n".join(f"{i}. [{e.date}] {e.sender}: \"{e.quote}\" (angle: {e.gift_angle})" for i, e in enumerate(evidence))
-    user = f"Friend: {friend}\nMax price per gift: ${budget.target:.0f} USD (hard cap ${budget.cap:.0f})\n\nEvidence:\n{lines}"
+    user = (f"Friend: {friend}\nMax price per gift: ${budget.target:.0f} USD (hard cap ${budget.cap:.0f})\n"
+            + (f"\nWho {friend} is (from the whole chat):\n{profile}\n" if profile else "") + f"\nEvidence:\n{lines}")
     r = OpenAI().chat.completions.create(
         model=MODEL, temperature=0.5, response_format={"type": "json_object"},
-        messages=[{"role": "system", "content": SYSTEM_OPEN}, {"role": "user", "content": user}])
+        messages=[{"role": "system", "content": SYSTEM_OPEN.replace("N_IDEAS", str(n))}, {"role": "user", "content": user}])
     raw = json.loads(r.choices[0].message.content).get("ideas", [])
     cats, out, used = categories(), [], set()
     for it in raw:

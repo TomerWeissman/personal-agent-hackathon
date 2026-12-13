@@ -152,15 +152,24 @@ def run(trigger: Trigger, args) -> Receipt:
         for e in evidence[:3]:
             emit("evidence", quote=e.quote, date=e.date, sender=e.sender, signal=e.kind)
 
-        step(3, "Gift ideas")
-        with tracing.span("ideas", kind="llm", n_evidence=len(evidence)) as s:
-            ideas = get_ideas(trigger.friend_name, evidence, budget)
-            s.output([{k: (to_dict(v) if isinstance(v, Evidence) else v) for k, v in i.items()} for i in ideas])
+        options = []
+        if os.environ.get("NF_PIPELINE", "rehearse") == "rehearse" and _mod("candidates"):
+            # many web candidates -> checkout rehearsed on each in parallel -> best 3 for birthday fit
+            step(3, "Finding gifts on the web")
+            try:
+                options = _mod("candidates").find(trigger.friend_name, evidence, budget, emit, step)
+            except Exception as e:
+                emit("log", level="warn", msg=f"candidate search failed ({type(e).__name__}: {str(e)[:120]}); using store search")
+        if not options:
+            step(3, "Gift ideas")
+            with tracing.span("ideas", kind="llm", n_evidence=len(evidence)) as s:
+                ideas = get_ideas(trigger.friend_name, evidence, budget)
+                s.output([{k: (to_dict(v) if isinstance(v, Evidence) else v) for k, v in i.items()} for i in ideas])
 
-        step(4, "Searching stores")
-        with tracing.span("search", kind="tool", n_ideas=len(ideas)) as s:
-            options = get_options(ideas, budget)
-            s.output([to_dict(o) for o in options])
+            step(4, "Searching stores")
+            with tracing.span("search", kind="tool", n_ideas=len(ideas)) as s:
+                options = get_options(ideas, budget)
+                s.output([to_dict(o) for o in options])
         if not options:
             emit("error", msg="No options within budget; telling Tomer")
             root.output({"status": "skipped", "reason": "no options"})
