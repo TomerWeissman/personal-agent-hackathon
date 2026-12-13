@@ -1,0 +1,228 @@
+{
+ "judge": "claude-sonnet-5-5",
+ "friends": {
+  "Artem Zhuravel": {
+   "before": {
+    "scores": {
+     "personal": 7,
+     "birthday": 5,
+     "variety": 9
+    },
+    "n": 3,
+    "seconds": 26.3,
+    "options": [
+     {
+      "title": "Smokin' Buds true wireless earbuds",
+      "store": "Skullcandy",
+      "price": 19.99
+     },
+     {
+      "title": "Men's Hiker Boot Full Cushion Midweight Hiking Socks",
+      "store": "Darn Tough",
+      "price": 30.0
+     },
+     {
+      "title": "Noodle Add-Ons Pack",
+      "store": "Momofuku",
+      "price": 30.0
+     }
+    ]
+   },
+   "after": {
+    "scores": {
+     "personal": 3,
+     "birthday": 3,
+     "variety": 1
+    },
+    "n": 1,
+    "seconds": 10.9,
+    "options": [
+     {
+      "title": "Hard Rock Cafe San Francisco Guitar Pick Set",
+      "store": "Hardrock",
+      "price": 25.0
+     }
+    ]
+   },
+   "winner": "before",
+   "why": "Set A offers only one weak, souvenir-like gift with a stretched link to Artem's comments, and the missing options count against it. Set B gives three gifts that each follow from something Artem said (earbuds, hiking socks for coastal walks, food/noodles) and covers distinct sides of him, even if the items are modest."
+  },
+  "Megan Minerva": {
+   "before": {
+    "scores": {
+     "personal": 6,
+     "birthday": 4,
+     "variety": 4
+    },
+    "n": 2,
+    "seconds": 16.5,
+    "options": [
+     {
+      "title": "Dragon Noodle Bowl 32 fl oz / 8\" dia",
+      "store": "MTC Kitchen",
+      "price": 19.3
+     },
+     {
+      "title": "Men's Hiker Boot Full Cushion Midweight Hiking Socks",
+      "store": "Darn Tough",
+      "price": 30.0
+     }
+    ]
+   },
+   "after": {
+    "scores": {
+     "personal": 7,
+     "birthday": 7,
+     "variety": 6
+    },
+    "n": 3,
+    "seconds": 27.2,
+    "options": [
+     {
+      "title": "Mountainsmith Clear Creek 20 Backpack",
+      "store": "Mountainsmith",
+      "price": 30.0
+     },
+     {
+      "title": "Danran Homemade Udon Noodle Making Kit, DIY Hand-Made Udon Set with Udon Flour and Tsuyu Soup Base, Basic Kit",
+      "store": "Japacle",
+      "price": 19.17
+     },
+     {
+      "title": "Naruto Ichiraku Ramen Bowl and Chopsticks Set",
+      "store": "Justfunky",
+      "price": 29.99
+     }
+    ]
+   },
+   "winner": "after",
+   "why": "Set B gives three full options that tie to her hikes and ramen interest (backpack, udon kit, ramen bowl set), and they are more fun to unwrap. Set A is missing a third option, and its men's hiking socks are a low-excitement birthday gift. The Naruto set in B assumes an interest she never mentioned, but overall B is stronger."
+  },
+  "Mathis Minerva": {
+   "before": {
+    "scores": {
+     "personal": 3,
+     "birthday": 3,
+     "variety": 3
+    },
+    "n": 2,
+    "seconds": 20.7,
+    "options": [
+     {
+      "title": "Yoga Knee Pads (2 Pack)",
+      "store": "Gaiam",
+      "price": 19.98
+     },
+     {
+      "title": "It's Heavy in Here",
+      "store": "Sub Pop Mega Mart",
+      "price": 15.0
+     }
+    ]
+   },
+   "after": {
+    "scores": {
+     "personal": 8,
+     "birthday": 7,
+     "variety": 9
+    },
+    "n": 3,
+    "seconds": 14.7,
+    "options": [
+     {
+      "title": "Belgium National Team Soccer Scarf",
+      "store": "Javisports",
+      "price": 14.99
+     },
+     {
+      "title": "COFFEE ADVENTURER'S MASTERCLASS [54% OFF]",
+      "store": "Icosabrewhouse",
+      "price": 20.8
+     },
+     {
+      "title": "Adjustable Jump Rope",
+      "store": "Crossrope",
+      "price": 29.0
+     }
+    ]
+   },
+   "winner": "after",
+   "why": "Set B has three gifts that each tie to something Mathis said. The Belgium scarf follows from his family watching Belgium play. The coffee masterclass fits his Concept Cafe capstone. The jump rope fits his goal of getting in shape this semester. Together they cover sports fandom, his academic and creative interests, and fitness, so the variety is strong. Set A has only two items, and a missing option counts as bad. Yoga knee pads are an odd, utilitarian gift with a loose link to his fitness goal. The Sub Pop album is a vague response to the playlist request and is not clearly personal. The coffee masterclass is the weakest of B's picks because it is a loose fit, but B still clearly beats A."
+  },
+  "Atai Bekboev": {
+   "before": {
+    "scores": {
+     "personal": 5,
+     "birthday": 4,
+     "variety": 3
+    },
+    "n": 3,
+    "seconds": 21.3,
+    "options": [
+     {
+      "title": "Somi Tonkotsu Ramen Noodle Soup Base 2.2 lbs / 1kg",
+      "store": "MTC Kitchen",
+      "price": 19.3
+     },
+     {
+      "title": "Men's Hiker Boot Full Cushion Midweight Hiking Socks",
+      "store": "Darn Tough",
+      "price": 30.0
+     },
+     {
+      "title": "Noodle Add-Ons Pack",
+      "store": "Momofuku",
+      "price": 30.0
+     }
+    ]
+   },
+   "after": {
+    "scores": {
+     "personal": 8,
+     "birthday": 6,
+     "variety": 8
+    },
+    "n": 3,
+    "seconds": 12.5,
+    "options": [
+     {
+      "title": "Professional Ping Pong Paddle Set with Case",
+      "store": "Fabretro",
+      "price": 29.99
+     },
+     {
+      "title": "Premium Tonkotsu Ramen Kit for Two",
+      "store": "Ramenbae",
+      "price": 29.99
+     },
+     {
+      "title": "Car Organizer",
+      "store": "Organizeit",
+      "price": 19.99
+     }
+    ]
+   },
+   "winner": "after",
+   "why": "Set B ties each gift to something Atai actually said: ping pong (paddle set), ramen (kit for two), and road trip (car organizer). Together they cover three different sides of him: games, food, and travel. The car organizer is a bit utilitarian, but it still fits his interests. Set A leans too heavily on ramen, with two of the three items about it (soup base and noodle add-ons), so it repeats one idea. The hiking socks are only a loose link to 'road trip' and feel like a generic practical item. Set A also skips ping pong entirely. Set B is the better pick to send."
+  }
+ },
+ "before": {
+  "personal": 5.25,
+  "birthday": 4.0,
+  "variety": 4.75,
+  "avg_seconds": 21.2,
+  "avg_options": 2.5
+ },
+ "after": {
+  "personal": 6.5,
+  "birthday": 5.75,
+  "variety": 6.0,
+  "avg_seconds": 16.3,
+  "avg_options": 2.5
+ },
+ "wins": {
+  "after": 3,
+  "before": 1,
+  "tie": 0
+ }
+}

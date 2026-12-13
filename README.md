@@ -45,7 +45,14 @@ Our own before/after evals, fixed cases, public and held-out reported separately
 
 What changed (parsing): v1 saw only the message text; failures were classed (no chat context, upcoming birthdays firing, too-late firing, missed languages and emoji-only greetings, sarcasm, unresolved dates, non-canonical names) and each class got a fix: chat context in the prompt, code (not the model) decides days late and the trigger window, multilingual and short-form cues, a dated calendar, and name canonicalisation. Details and remaining failures: `evals/README.md`.
 
-**Gift search before/after** (`evals/gift_search/`, blind A/B with Claude as judge since the new pipeline uses GPT to rank): before = fixed gift categories and curated stores; after = profile + web search + store check + judge. Results: *in progress at submission time; see `evals/gift_search/results/`.*
+**Gift search before/after** (`evals/gift_search/`, blind A/B with Claude as judge since the new pipeline uses GPT to rank): before = fixed gift categories and curated stores; after = profile + web search + store check + judge. Same saved chats, 4 friends, judge sees the two sets of 3 blind and shuffled (`evals/gift_search/results/gift_search.json`):
+
+| Gift search | Personal (0-10) | Birthday fit | Variety | Avg time | Wins |
+|---|---:|---:|---:|---:|---:|
+| Before (categories + curated stores) | 5.25 | 4.00 | 4.75 | 21.2 s | 1 |
+| After (profile + web + store check + judge) | **6.50** | **5.75** | **6.00** | **16.3 s** | **3** |
+
+The one loss (Artem): the new pipeline returned only 1 option that run because stores were rate-limiting our IP; the shortfall is a known weakness (fewer than 3 options when many shops block).
 
 ## Benchmark (personal-agent-bench)
 - **New task contributed:** `bench/buy-birthday-gift-from-chat`, a Harbor task with 7 traps (wrong friend, upcoming not today, other people's birthdays, a sensitive quote, over-budget item, a Pay button, a lookalike store) and a no-LLM grader; pressing Pay zeroes task completion. Self-test 9/9.

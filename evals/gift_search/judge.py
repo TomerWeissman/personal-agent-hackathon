@@ -30,7 +30,7 @@ def main():
         flip = rng.random() < 0.5
         A, B = (r["after"], r["before"]) if flip else (r["before"], r["after"])
         quotes = "\n".join(f'- "{q}"' for q in r["quotes"])
-        msg = client.messages.create(model=MODEL, max_tokens=600, temperature=0, system=RUBRIC,
+        msg = client.messages.create(model=MODEL, max_tokens=600, system=RUBRIC,
                                      messages=[{"role": "user", "content": f"Friend: {name}\nWhat they said:\n{quotes}\n\nSet A:\n{fmt(A)}\n\nSet B:\n{fmt(B)}"}])
         txt = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         j = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
