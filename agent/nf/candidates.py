@@ -47,19 +47,24 @@ def _product_json(url: str) -> dict | None:
         p = r.json()
     except Exception:
         return {"unknown": True}
-    var = next((v for v in p.get("variants") or [] if v.get("available")), None)
-    if not var:
-        return None
-    img = p.get("featured_image") or ((p.get("images") or [""])[0])
-    if isinstance(img, str) and img.startswith("//"):
-        img = "https:" + img
-    return {"title": p.get("title", ""), "price": float(var.get("price", 0)) / 100, "image": img or ""}
+    try:
+        var = next((v for v in p.get("variants") or [] if isinstance(v, dict) and v.get("available")), None)
+        if not var:
+            return None
+        img = p.get("featured_image") or ((p.get("images") or [""])[0])
+        if isinstance(img, str) and img.startswith("//"):
+            img = "https:" + img
+        return {"title": p.get("title") or "", "price": float(var.get("price") or 0) / 100,
+                "image": img if isinstance(img, str) else ""}
+    except Exception:
+        return {"unknown": True}
 
 
 JUDGE = """You choose birthday gifts for {friend}. Below are quotes from {friend}'s own chat messages, then candidate products
 found on the web. Score each candidate 1-10 for how much {friend} would be delighted to get it AS A BIRTHDAY
 GIFT from a friend, given what they said. High: clearly tailored to something specific they said, thoughtful, giftable, fun.
 Low: generic, a chore item, odd or awkward as a gift, only loosely related to the quote, or a product that doesn't match its quote.
+It must suit {friend} as a person: anything labelled for another gender or age group (e.g. "Men's" for a woman) scores 3 or less.
 7+ means a gift you'd be proud to give; below 7 means not good enough to show.
 If the buyer added a note about {friend}, it is the strongest signal: candidates that follow it AND fit {friend} score higher,
 and set "follows_note" true only for those.
@@ -80,13 +85,18 @@ def _judge(friend: str, evidence: list[Evidence], cands: list[dict], profile: st
                           {"role": "user", "content": (f"Who {friend} is:\n{profile}\n\n" if profile else "")
                                                             + (f"Buyer's note about {friend}: " + " / ".join(f'"{n}"' for n in notes) + "\n\n" if notes else "")
                                                             + f"Quotes:\n{quotes}\n\nCandidates:\n{items}"}])
-            scores = {int(s["i"]): s for s in json.loads(r.choices[0].message.content).get("scores", [])}
+            scores = {int(s["i"]): s for s in json.loads(r.choices[0].message.content).get("scores", [])
+                      if isinstance(s, dict) and str(s.get("i", "")).lstrip("-").isdigit()}
         except Exception as ex:
             sp.set(error=f"{type(ex).__name__}: {ex}"[:300])
             scores = {}
         for i, c in enumerate(cands):
             s = scores.get(i, {})
-            c["score"], c["why"] = int(s.get("score", 5)), str(s.get("why", ""))
+            try:
+                c["score"] = int(s.get("score") or 5)
+            except (TypeError, ValueError):
+                c["score"] = 5
+            c["why"] = str(s.get("why") or "")
             c["note"] = bool(notes) and bool(s.get("follows_note"))
         sp.output([{"title": c["opt"].title, "store": c["opt"].store, "score": c["score"], "why": c["why"]} for c in cands])
     return cands
@@ -182,8 +192,8 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
         seen, pool = set(), []
         for d in directions:
             for p in d.get("web") or []:
-                url = p["url"]
-                if url in seen or any(b in url for b in BLOCKED):
+                url = p.get("url") if isinstance(p, dict) else None
+                if not isinstance(url, str) or url in seen or any(b in url for b in BLOCKED):
                     continue
                 seen.add(url)
                 pool.append((d, p))
@@ -191,6 +201,7 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
             live = list(ex.map(lambda dp: _product_json(dp[1]["url"]), pool))
         cands = []
         for (d, p), j in zip(pool, live):
+          try:
             if not j:
                 continue
             if j.get("unknown"):
@@ -206,8 +217,10 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
             ev = d["evidence"]
             ev = Evidence(quote=ev.quote, date=ev.date, sender=ev.sender, kind=ev.kind, msg_id=ev.msg_id,
                           gift_angle=d.get("why") or ev.gift_angle)
-            cands.append(Option(title=j["title"], price=j["price"], currency="USD", store=_store_name(p["url"]),
-                                url=p["url"], image=j["image"], evidence=ev))
+            cands.append(Option(title=str(j["title"]), price=float(j["price"]), currency="USD", store=_store_name(p["url"]),
+                                url=p["url"], image=j["image"] or "", evidence=ev))
+          except Exception as ex:                    # one odd product page must never sink the whole search
+            emit("log", level="warn", msg=f"skipped {str(p.get('url'))[:60]}: {type(ex).__name__}")
         if not cands:
             emit("log", msg=f"{len(pool)} products found, none in stock and in budget")
             root.output([])
@@ -230,8 +243,8 @@ def find(friend: str, evidence: list[Evidence], budget: Budget, emit, step=None,
                 emit("log", msg=f"~ {label}: ${o.price:.2f} (store page needs a browser; checked at checkout)")
                 ok.append({"opt": o, "verified": False})
                 continue
-            if not q.get("ok"):
-                emit("log", level="warn", msg=f"✗ {label}: {q.get('reason', '')[:90]}")
+            if not q.get("ok") or not isinstance(q.get("price"), (int, float)):
+                emit("log", level="warn", msg=f"✗ {label}: {str(q.get('reason') or 'no price')[:90]}")
                 continue
             if not check_price(q["price"], budget, what="candidate").allowed or q["price"] + SHIP_EST > budget.target:
                 emit("log", level="warn", msg=f"✗ {label}: ${q['price']:.2f} with shipping doesn't fit ${budget.target:.0f}")

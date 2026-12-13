@@ -132,7 +132,8 @@ async def a_send_options_and_wait(options: list[Option], timeout: float = 900, h
             o = options[val]
             await bot.send_message(tomer_chat_id(), f"🛒 Got it: <b>{_e(o.title)}</b>. Checking out…", parse_mode=ParseMode.HTML)
             return o
-        await bot.send_message(tomer_chat_id(), f"🔎 Okay, searching for: <i>{_e(val)}</i> (same budget and cap).",
+        await bot.send_message(tomer_chat_id(), f"📝 Noted: <i>{_e(val)}</i>. Adding that to what I know from your chat "
+                               "and looking for new gifts that fit both (same budget and cap) 🔎",
                                parse_mode=ParseMode.HTML)
         raise Override(val)
 

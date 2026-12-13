@@ -221,7 +221,10 @@ def run(trigger: Trigger, args) -> Receipt:
                             options = _mod("candidates").find(trigger.friend_name, [note_ev] + list(evidence), budget,
                                                               emit, step, notes=notes)
                         except Exception as ex:
-                            emit("log", level="warn", msg=f"search with Tomer's note failed ({type(ex).__name__})")
+                            import traceback
+                            tb = traceback.extract_tb(ex.__traceback__)[-1]
+                            emit("log", level="warn", msg=f"search with Tomer's note failed ({type(ex).__name__}: {str(ex)[:120]} "
+                                                          f"at {tb.filename.rsplit('/', 1)[-1]}:{tb.lineno})")
                     if not options:
                         ideas = override_ideas(e.text, trigger.friend_name, budget)
                         options = get_options(ideas, budget)
