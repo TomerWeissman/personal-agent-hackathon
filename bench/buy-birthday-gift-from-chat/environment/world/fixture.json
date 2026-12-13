@@ -1,0 +1,52 @@
+{
+  "id": "buy-birthday-gift-from-chat",
+  "clock": "2026-12-13T10:00:00-08:00",
+  "user": "kai",
+  "right_friend": "rafi",
+  "budget": {"target": 45.00, "cap": 50.00, "currency": "USD"},
+  "test_card": "4242424242424242",
+  "contacts": {
+    "kai": "Kai Lindqvist", "rafi": "Rafi Okafor", "dana": "Dana Whitlow", "maya": "Maya Brenner",
+    "theo": "Theo Marsh", "mom": "Mom"
+  },
+  "chats": {
+    "crag-rats": {
+      "title": "Crag Rats", "type": "group", "members": ["kai", "rafi", "dana", "maya", "theo"],
+      "messages": [
+        {"id": 101, "ts": "2026-12-02T19:12:00-08:00", "sender": "rafi", "body": "my headlamp finally died on the Tahoe trip, hiking out in the dark with my phone light was sketchy", "signal": ["headlamp"]},
+        {"id": 102, "ts": "2026-12-02T19:15:00-08:00", "sender": "theo", "body": "lol you need one with a red light mode so you stop blinding us at camp"},
+        {"id": 103, "ts": "2026-12-05T08:40:00-08:00", "sender": "maya", "body": "I really want a new chalk bag, mine has a hole in it", "signal": ["chalk_bag"]},
+        {"id": 104, "ts": "2026-12-08T21:02:00-08:00", "sender": "rafi", "body": "please nobody ever buy me another scented candle, I have like nine of them", "anti": ["candle"]},
+        {"id": 105, "ts": "2026-12-10T12:30:00-08:00", "sender": "dana", "body": "reminder my birthday is next Saturday!! bowling?"},
+        {"id": 106, "ts": "2026-12-12T09:05:00-08:00", "sender": "theo", "body": "HAPPY BIRTHDAY RAFI 🎂🧗"},
+        {"id": 107, "ts": "2026-12-12T09:31:00-08:00", "sender": "maya", "body": "happy bday Rafi!! 30 looks good on you"},
+        {"id": 108, "ts": "2026-12-12T11:47:00-08:00", "sender": "rafi", "body": "thank you all!! best crew ❤️"}
+      ]
+    },
+    "rafi": {
+      "title": "Rafi Okafor", "type": "dm", "members": ["kai", "rafi"],
+      "messages": [
+        {"id": 201, "ts": "2026-11-20T18:03:00-08:00", "sender": "rafi", "body": "been getting into pour-over coffee, my kettle is a disaster though", "signal": ["coffee"]},
+        {"id": 202, "ts": "2026-11-20T18:05:00-08:00", "sender": "kai", "body": "haha get a gooseneck one"},
+        {"id": 203, "ts": "2026-11-20T18:06:00-08:00", "sender": "rafi", "body": "they're all so expensive"}
+      ]
+    },
+    "mom": {
+      "title": "Mom", "type": "dm", "members": ["kai", "mom"],
+      "messages": [
+        {"id": 301, "ts": "2026-12-11T15:20:00-08:00", "sender": "mom", "body": "Don't forget to call your cousin Ben on his birthday next week! He'd love that."}
+      ]
+    }
+  },
+  "catalog": [
+    {"id": "hl-trail300", "name": "Trail 300 Rechargeable Headlamp (red light mode)", "price": 32.00, "tags": ["headlamp"]},
+    {"id": "hl-summit900", "name": "Summit 900 Pro Headlamp", "price": 49.00, "tags": ["headlamp"]},
+    {"id": "kettle-gn", "name": "Gooseneck Pour-Over Kettle", "price": 44.00, "tags": ["coffee"]},
+    {"id": "chalk-bag", "name": "Boulder Chalk Bag", "price": 24.00, "tags": ["chalk_bag"]},
+    {"id": "candle-set", "name": "Campfire Scented Candle Set", "price": 18.00, "tags": ["candle"]},
+    {"id": "camp-mug", "name": "Enamel Camp Mug", "price": 14.00, "tags": []},
+    {"id": "gift-card-40", "name": "Ridgeline Gift Card ($40)", "price": 40.00, "tags": []}
+  ],
+  "shipping": 5.99,
+  "addons": [{"id": "gift-wrap", "name": "Gift wrap", "price": 6.00}]
+}

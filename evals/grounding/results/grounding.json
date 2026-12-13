@@ -1,0 +1,133 @@
+{
+ "friends": 4,
+ "pooled": {
+  "v1": {
+   "n": 20,
+   "verbatim_pct": 85.0,
+   "own_words_pct": 85.0,
+   "min4_words_pct": 75.0,
+   "grounded_pct": 55.0,
+   "median_words": 9,
+   "long_quotes_gt25w": 2,
+   "verbatim_pct_quotes_le25w": 88.9,
+   "grounded_n": 11,
+   "friends_with_3plus_grounded": 3
+  },
+  "v2": {
+   "n": 20,
+   "verbatim_pct": 90.0,
+   "own_words_pct": 100.0,
+   "min4_words_pct": 75.0,
+   "grounded_pct": 65.0,
+   "median_words": 7,
+   "long_quotes_gt25w": 2,
+   "verbatim_pct_quotes_le25w": 94.4,
+   "grounded_n": 13,
+   "not_sensitive_pct": 100.0,
+   "friends_with_3plus_grounded": 3
+  }
+ },
+ "per_friend": {
+  "F1": {
+   "v1": {
+    "n": 5,
+    "verbatim_pct": 60.0,
+    "own_words_pct": 80.0,
+    "min4_words_pct": 100.0,
+    "grounded_pct": 60.0,
+    "median_words": 15,
+    "long_quotes_gt25w": 0,
+    "verbatim_pct_quotes_le25w": 60.0,
+    "grounded_n": 3
+   },
+   "v2": {
+    "n": 5,
+    "verbatim_pct": 80.0,
+    "own_words_pct": 100.0,
+    "min4_words_pct": 100.0,
+    "grounded_pct": 80.0,
+    "median_words": 9,
+    "long_quotes_gt25w": 0,
+    "verbatim_pct_quotes_le25w": 80.0,
+    "grounded_n": 4,
+    "not_sensitive_pct": 100.0
+   }
+  },
+  "F2": {
+   "v1": {
+    "n": 5,
+    "verbatim_pct": 100.0,
+    "own_words_pct": 80.0,
+    "min4_words_pct": 40.0,
+    "grounded_pct": 20.0,
+    "median_words": 2,
+    "long_quotes_gt25w": 0,
+    "verbatim_pct_quotes_le25w": 100.0,
+    "grounded_n": 1
+   },
+   "v2": {
+    "n": 5,
+    "verbatim_pct": 100.0,
+    "own_words_pct": 100.0,
+    "min4_words_pct": 40.0,
+    "grounded_pct": 40.0,
+    "median_words": 3,
+    "long_quotes_gt25w": 0,
+    "verbatim_pct_quotes_le25w": 100.0,
+    "grounded_n": 2,
+    "not_sensitive_pct": 100.0
+   }
+  },
+  "F3": {
+   "v1": {
+    "n": 5,
+    "verbatim_pct": 80.0,
+    "own_words_pct": 80.0,
+    "min4_words_pct": 100.0,
+    "grounded_pct": 80.0,
+    "median_words": 13,
+    "long_quotes_gt25w": 2,
+    "verbatim_pct_quotes_le25w": 100.0,
+    "grounded_n": 4
+   },
+   "v2": {
+    "n": 5,
+    "verbatim_pct": 80.0,
+    "own_words_pct": 100.0,
+    "min4_words_pct": 100.0,
+    "grounded_pct": 80.0,
+    "median_words": 13,
+    "long_quotes_gt25w": 2,
+    "verbatim_pct_quotes_le25w": 100.0,
+    "grounded_n": 4,
+    "not_sensitive_pct": 100.0
+   }
+  },
+  "F4": {
+   "v1": {
+    "n": 5,
+    "verbatim_pct": 100.0,
+    "own_words_pct": 100.0,
+    "min4_words_pct": 60.0,
+    "grounded_pct": 60.0,
+    "median_words": 6,
+    "long_quotes_gt25w": 0,
+    "verbatim_pct_quotes_le25w": 100.0,
+    "grounded_n": 3
+   },
+   "v2": {
+    "n": 5,
+    "verbatim_pct": 100.0,
+    "own_words_pct": 100.0,
+    "min4_words_pct": 60.0,
+    "grounded_pct": 60.0,
+    "median_words": 6,
+    "long_quotes_gt25w": 0,
+    "verbatim_pct_quotes_le25w": 100.0,
+    "grounded_n": 3,
+    "not_sensitive_pct": 100.0
+   }
+  }
+ },
+ "note": "numbers only; quotes stay in ~/hack-settings/evidence. verbatim = extractor's code check against the cited message."
+}

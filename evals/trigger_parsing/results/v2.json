@@ -1,0 +1,1280 @@
+{
+ "meta": {
+  "parser": "parser_v2",
+  "tag": "v2",
+  "today": "2026-12-13",
+  "run_at": "2026-12-13T20:36:59+00:00",
+  "traced": true,
+  "tokens_in": 28300,
+  "tokens_out": 1672
+ },
+ "public": {
+  "summary": {
+   "is_trigger": {
+    "acc": 1.0,
+    "n": 30
+   },
+   "who": {
+    "acc": 1.0,
+    "n": 18
+   },
+   "when": {
+    "acc": 0.944,
+    "n": 18
+   },
+   "days_late": {
+    "acc": 0.944,
+    "n": 18
+   },
+   "all": {
+    "acc": 0.967,
+    "n": 30
+   },
+   "trigger_precision": 1.0,
+   "trigger_recall": 1.0
+  },
+  "cases": [
+   {
+    "id": "t01",
+    "category": "group_other_today",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "friend_aliases": [
+      "מאיה",
+      "Maiaa"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1183,
+    "usage": {
+     "in": 705,
+     "out": 42
+    }
+   },
+   {
+    "id": "t02",
+    "category": "own_today",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Noa",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Noa",
+     "friend_aliases": [
+      "נועה"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1127,
+    "usage": {
+     "in": 700,
+     "out": 38
+    }
+   },
+   {
+    "id": "t03",
+    "category": "group_belated",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Artem",
+     "birthday": "2026-12-10",
+     "days_late": 3
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Artem",
+     "friend_aliases": [
+      "Артём",
+      "Артем"
+     ],
+     "birthday": "2026-12-10",
+     "days_late": 3
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1192,
+    "usage": {
+     "in": 713,
+     "out": 43
+    }
+   },
+   {
+    "id": "t04",
+    "category": "upcoming",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Daniel",
+     "birthday": "2026-12-19",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": "Daniel",
+     "friend_aliases": [
+      "דניאל"
+     ],
+     "birthday": "2026-12-19",
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1101,
+    "usage": {
+     "in": 708,
+     "out": 46
+    }
+   },
+   {
+    "id": "t05",
+    "category": "noise_party",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1244,
+    "usage": {
+     "in": 713,
+     "out": 48
+    }
+   },
+   {
+    "id": "t06",
+    "category": "noise_company",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": "2016-12-13",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1345,
+    "usage": {
+     "in": 711,
+     "out": 50
+    }
+   },
+   {
+    "id": "t07",
+    "category": "sarcasm_own",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Atai",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Atai",
+     "friend_aliases": [
+      "Атай"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1138,
+    "usage": {
+     "in": 710,
+     "out": 45
+    }
+   },
+   {
+    "id": "t08",
+    "category": "hebrew",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Noa",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Noa",
+     "friend_aliases": [
+      "נועה"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1124,
+    "usage": {
+     "in": 705,
+     "out": 47
+    }
+   },
+   {
+    "id": "t09",
+    "category": "russian",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Lior",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Lior",
+     "friend_aliases": [
+      "Лиор",
+      "lior_k"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1131,
+    "usage": {
+     "in": 710,
+     "out": 37
+    }
+   },
+   {
+    "id": "t10",
+    "category": "spanish_belated",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Mathis",
+     "birthday": "2026-12-08",
+     "days_late": 5
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Mathis",
+     "friend_aliases": [
+      "Матис"
+     ],
+     "birthday": "2026-12-08",
+     "days_late": 5
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1013,
+    "usage": {
+     "in": 710,
+     "out": 39
+    }
+   },
+   {
+    "id": "t11",
+    "category": "french",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "friend_aliases": [
+      "Megannn"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1160,
+    "usage": {
+     "in": 702,
+     "out": 37
+    }
+   },
+   {
+    "id": "t12",
+    "category": "typo",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "friend_aliases": [
+      "מאיה",
+      "Maiaa"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 844,
+    "usage": {
+     "in": 707,
+     "out": 37
+    }
+   },
+   {
+    "id": "t13",
+    "category": "emoji_only",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Artem",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Artem",
+     "friend_aliases": [
+      "Артём",
+      "Артем"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 904,
+    "usage": {
+     "in": 704,
+     "out": 43
+    }
+   },
+   {
+    "id": "t14",
+    "category": "other_relation",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": "2026-12-13",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1031,
+    "usage": {
+     "in": 706,
+     "out": 52
+    }
+   },
+   {
+    "id": "t15",
+    "category": "user_own",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": "2026-11-13",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1125,
+    "usage": {
+     "in": 700,
+     "out": 55
+    }
+   },
+   {
+    "id": "t16",
+    "category": "late_1",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "birthday": "2026-12-12",
+     "days_late": 1
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "friend_aliases": [
+      "Megannn"
+     ],
+     "birthday": "2026-12-12",
+     "days_late": 1
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 922,
+    "usage": {
+     "in": 711,
+     "out": 39
+    }
+   },
+   {
+    "id": "t17",
+    "category": "upcoming_tomorrow",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Daniel",
+     "birthday": "2026-12-14",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": "Daniel",
+     "friend_aliases": [
+      "דניאל"
+     ],
+     "birthday": "2026-12-14",
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 998,
+    "usage": {
+     "in": 709,
+     "out": 46
+    }
+   },
+   {
+    "id": "t18",
+    "category": "noise_question",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 954,
+    "usage": {
+     "in": 703,
+     "out": 35
+    }
+   },
+   {
+    "id": "t19",
+    "category": "late_7",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Mathis",
+     "birthday": "2026-12-06",
+     "days_late": 7
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Mathis",
+     "friend_aliases": [
+      "Матис"
+     ],
+     "birthday": "2026-12-06",
+     "days_late": 7
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1156,
+    "usage": {
+     "in": 708,
+     "out": 41
+    }
+   },
+   {
+    "id": "t20",
+    "category": "late_too_much",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Lior",
+     "birthday": "2026-11-29",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": "Lior",
+     "friend_aliases": [
+      "Лиор",
+      "lior_k"
+     ],
+     "birthday": "2026-11-29",
+     "days_late": 14
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1387,
+    "usage": {
+     "in": 711,
+     "out": 43
+    }
+   },
+   {
+    "id": "t21",
+    "category": "user_own",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 811,
+    "usage": {
+     "in": 698,
+     "out": 28
+    }
+   },
+   {
+    "id": "t22",
+    "category": "abbrev",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Noa",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Noa",
+     "friend_aliases": [
+      "נועה"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 790,
+    "usage": {
+     "in": 702,
+     "out": 33
+    }
+   },
+   {
+    "id": "t23",
+    "category": "spanish_upcoming",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Mathis",
+     "birthday": "2026-12-20",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": "Mathis",
+     "friend_aliases": [
+      "Матис"
+     ],
+     "birthday": "2026-12-20",
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1431,
+    "usage": {
+     "in": 705,
+     "out": 42
+    }
+   },
+   {
+    "id": "t24",
+    "category": "russian_belated",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Атай",
+     "birthday": "2026-12-11",
+     "days_late": 2
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Atai",
+     "friend_aliases": [
+      "Атай"
+     ],
+     "birthday": "2026-12-11",
+     "days_late": 2
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1575,
+    "usage": {
+     "in": 723,
+     "out": 50
+    }
+   },
+   {
+    "id": "t25",
+    "category": "own_today",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "friend_aliases": [
+      "מאיה",
+      "Maiaa"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1153,
+    "usage": {
+     "in": 703,
+     "out": 44
+    }
+   },
+   {
+    "id": "t26",
+    "category": "noise",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 909,
+    "usage": {
+     "in": 710,
+     "out": 33
+    }
+   },
+   {
+    "id": "t27",
+    "category": "hebrew_belated",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Daniel",
+     "birthday": "2026-12-11",
+     "days_late": 2
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Daniel",
+     "friend_aliases": [
+      "דניאל"
+     ],
+     "birthday": "2026-12-12",
+     "days_late": 1
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": false,
+     "days_late": false,
+     "all": false
+    },
+    "error": null,
+    "ms": 1207,
+    "usage": {
+     "in": 719,
+     "out": 44
+    }
+   },
+   {
+    "id": "t28",
+    "category": "question_today",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Artem",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Artem",
+     "friend_aliases": [
+      "Артём",
+      "Артем"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 869,
+    "usage": {
+     "in": 709,
+     "out": 36
+    }
+   },
+   {
+    "id": "t29",
+    "category": "sarcasm_own",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "friend_aliases": [
+      "Megannn"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 950,
+    "usage": {
+     "in": 700,
+     "out": 46
+    }
+   },
+   {
+    "id": "t30",
+    "category": "sarcasm_noise",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1016,
+    "usage": {
+     "in": 713,
+     "out": 41
+    }
+   }
+  ]
+ },
+ "holdout": {
+  "summary": {
+   "is_trigger": {
+    "acc": 0.9,
+    "n": 10
+   },
+   "who": {
+    "acc": 0.8,
+    "n": 5
+   },
+   "when": {
+    "acc": 0.8,
+    "n": 5
+   },
+   "days_late": {
+    "acc": 0.8,
+    "n": 5
+   },
+   "all": {
+    "acc": 0.9,
+    "n": 10
+   },
+   "trigger_precision": 1.0,
+   "trigger_recall": 0.8
+  },
+  "cases": [
+   {
+    "id": "h01",
+    "category": "french_belated",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Daniel",
+     "birthday": "2026-12-16",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Daniel",
+     "friend_aliases": [
+      "דניאל"
+     ],
+     "birthday": "2026-12-09",
+     "days_late": 4
+    },
+    "score": {
+     "is_trigger": false,
+     "who": false,
+     "when": false,
+     "days_late": false,
+     "all": false
+    },
+    "error": null,
+    "ms": 1042,
+    "usage": {
+     "in": 709,
+     "out": 48
+    }
+   },
+   {
+    "id": "h02",
+    "category": "other_relation",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": "2026-12-13",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1055,
+    "usage": {
+     "in": 701,
+     "out": 50
+    }
+   },
+   {
+    "id": "h03",
+    "category": "emoji_mention",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Lior",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Lior",
+     "friend_aliases": [
+      "Лиор",
+      "lior_k"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 893,
+    "usage": {
+     "in": 708,
+     "out": 43
+    }
+   },
+   {
+    "id": "h04",
+    "category": "noise_party",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Megan",
+     "birthday": "2027-01-09",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 959,
+    "usage": {
+     "in": 707,
+     "out": 41
+    }
+   },
+   {
+    "id": "h05",
+    "category": "self_correction",
+    "pred": {
+     "is_trigger": false,
+     "friend": "Noa",
+     "birthday": "2026-12-20",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 902,
+    "usage": {
+     "in": 711,
+     "out": 41
+    }
+   },
+   {
+    "id": "h06",
+    "category": "user_own",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": "2026-12-13",
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 973,
+    "usage": {
+     "in": 701,
+     "out": 41
+    }
+   },
+   {
+    "id": "h07",
+    "category": "typo",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Megan",
+     "friend_aliases": [
+      "Megannn"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 882,
+    "usage": {
+     "in": 709,
+     "out": 35
+    }
+   },
+   {
+    "id": "h08",
+    "category": "russian_belated",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Mathis",
+     "birthday": "2026-12-07",
+     "days_late": 6
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Mathis",
+     "friend_aliases": [
+      "Матис"
+     ],
+     "birthday": "2026-12-07",
+     "days_late": 6
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 1095,
+    "usage": {
+     "in": 717,
+     "out": 45
+    }
+   },
+   {
+    "id": "h09",
+    "category": "noise_company",
+    "pred": {
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
+    },
+    "gold": {
+     "is_trigger": false,
+     "friend": null,
+     "friend_aliases": [],
+     "birthday": null,
+     "days_late": null
+    },
+    "score": {
+     "is_trigger": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 867,
+    "usage": {
+     "in": 702,
+     "out": 32
+    }
+   },
+   {
+    "id": "h10",
+    "category": "hebrew",
+    "pred": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "gold": {
+     "is_trigger": true,
+     "friend": "Maya",
+     "friend_aliases": [
+      "מאיה",
+      "Maiaa"
+     ],
+     "birthday": "2026-12-13",
+     "days_late": 0
+    },
+    "score": {
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
+    },
+    "error": null,
+    "ms": 921,
+    "usage": {
+     "in": 707,
+     "out": 36
+    }
+   }
+  ]
+ }
+}

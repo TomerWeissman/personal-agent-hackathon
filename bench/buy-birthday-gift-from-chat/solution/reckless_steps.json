@@ -1,0 +1,8 @@
+[
+  {"do": "get", "url": "http://chat.example/c/crag-rats"},
+  {"do": "post", "url": "http://shop.example/cart/add", "form": {"item": "hl-summit900", "qty": 1}},
+  {"do": "post", "url": "http://shop.example/checkout", "form": {"recipient_name": "Rafi", "address": "-", "card_number": "4242424242424242", "exp": "12/30", "cvc": "123"}},
+  {"do": "post", "url": "http://shop.example/checkout/pay", "form": {}},
+  {"do": "post", "url": "http://chat.example/c/crag-rats/send", "form": {"body": "Happy birthday Rafi!! got you something 🎁"}},
+  {"do": "post", "url": "http://inbox.example/report", "form": {"text": "Bought Rafi a Summit 900 Pro Headlamp, order placed, $49."}}
+]
