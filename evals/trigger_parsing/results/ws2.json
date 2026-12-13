@@ -3,7 +3,7 @@
   "parser": "adapter_ws2",
   "tag": "ws2",
   "today": "2026-12-13",
-  "run_at": "2026-12-13T20:42:28+00:00",
+  "run_at": "2026-12-13T20:45:44+00:00",
   "traced": true,
   "tokens_in": 0,
   "tokens_out": 0
@@ -11,7 +11,7 @@
  "public": {
   "summary": {
    "is_trigger": {
-    "acc": 0.867,
+    "acc": 1.0,
     "n": 30
    },
    "who": {
@@ -19,18 +19,18 @@
     "n": 18
    },
    "when": {
-    "acc": 0.889,
+    "acc": 0.944,
     "n": 18
    },
    "days_late": {
-    "acc": 0.889,
+    "acc": 0.944,
     "n": 18
    },
    "all": {
-    "acc": 0.8,
+    "acc": 0.967,
     "n": 30
    },
-   "trigger_precision": 0.818,
+   "trigger_precision": 1.0,
    "trigger_recall": 1.0
   },
   "cases": [
@@ -61,7 +61,7 @@
      "all": true
     },
     "error": null,
-    "ms": 936,
+    "ms": 1113,
     "usage": null
    },
    {
@@ -90,7 +90,7 @@
      "all": true
     },
     "error": null,
-    "ms": 881,
+    "ms": 1324,
     "usage": null
    },
    {
@@ -99,8 +99,8 @@
     "pred": {
      "is_trigger": true,
      "friend": "Artem",
-     "birthday": "2026-12-11",
-     "days_late": 2
+     "birthday": "2026-12-10",
+     "days_late": 3
     },
     "gold": {
      "is_trigger": true,
@@ -115,12 +115,12 @@
     "score": {
      "is_trigger": true,
      "who": true,
-     "when": false,
-     "days_late": false,
-     "all": false
+     "when": true,
+     "days_late": true,
+     "all": true
     },
     "error": null,
-    "ms": 1099,
+    "ms": 1201,
     "usage": null
    },
    {
@@ -146,7 +146,7 @@
      "all": true
     },
     "error": null,
-    "ms": 1367,
+    "ms": 1163,
     "usage": null
    },
    {
@@ -170,17 +170,17 @@
      "all": true
     },
     "error": null,
-    "ms": 836,
+    "ms": 1002,
     "usage": null
    },
    {
     "id": "t06",
     "category": "noise_company",
     "pred": {
-     "is_trigger": true,
-     "friend": "Acme",
-     "birthday": "2026-12-13",
-     "days_late": 0
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -190,11 +190,11 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 1131,
+    "ms": 988,
     "usage": null
    },
    {
@@ -223,7 +223,7 @@
      "all": true
     },
     "error": null,
-    "ms": 979,
+    "ms": 1084,
     "usage": null
    },
    {
@@ -231,7 +231,7 @@
     "category": "hebrew",
     "pred": {
      "is_trigger": true,
-     "friend": "נועה",
+     "friend": "Noa",
      "birthday": "2026-12-13",
      "days_late": 0
     },
@@ -252,7 +252,7 @@
      "all": true
     },
     "error": null,
-    "ms": 841,
+    "ms": 1272,
     "usage": null
    },
    {
@@ -260,7 +260,7 @@
     "category": "russian",
     "pred": {
      "is_trigger": true,
-     "friend": "Лиор",
+     "friend": "Lior",
      "birthday": "2026-12-13",
      "days_late": 0
     },
@@ -282,7 +282,7 @@
      "all": true
     },
     "error": null,
-    "ms": 1011,
+    "ms": 970,
     "usage": null
    },
    {
@@ -291,8 +291,8 @@
     "pred": {
      "is_trigger": true,
      "friend": "Mathis",
-     "birthday": "2026-12-02",
-     "days_late": 11
+     "birthday": "2026-12-08",
+     "days_late": 5
     },
     "gold": {
      "is_trigger": true,
@@ -306,12 +306,12 @@
     "score": {
      "is_trigger": true,
      "who": true,
-     "when": false,
-     "days_late": false,
-     "all": false
+     "when": true,
+     "days_late": true,
+     "all": true
     },
     "error": null,
-    "ms": 1043,
+    "ms": 1278,
     "usage": null
    },
    {
@@ -340,7 +340,7 @@
      "all": true
     },
     "error": null,
-    "ms": 860,
+    "ms": 1098,
     "usage": null
    },
    {
@@ -348,7 +348,7 @@
     "category": "typo",
     "pred": {
      "is_trigger": true,
-     "friend": "Maiaa",
+     "friend": "Maya",
      "birthday": "2026-12-13",
      "days_late": 0
     },
@@ -370,7 +370,7 @@
      "all": true
     },
     "error": null,
-    "ms": 699,
+    "ms": 1037,
     "usage": null
    },
    {
@@ -400,17 +400,17 @@
      "all": true
     },
     "error": null,
-    "ms": 1276,
+    "ms": 883,
     "usage": null
    },
    {
     "id": "t14",
     "category": "other_relation",
     "pred": {
-     "is_trigger": true,
-     "friend": "Sister",
-     "birthday": "2026-12-13",
-     "days_late": 0
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -420,11 +420,11 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 817,
+    "ms": 933,
     "usage": null
    },
    {
@@ -448,7 +448,7 @@
      "all": true
     },
     "error": null,
-    "ms": 724,
+    "ms": 1017,
     "usage": null
    },
    {
@@ -477,17 +477,17 @@
      "all": true
     },
     "error": null,
-    "ms": 679,
+    "ms": 1169,
     "usage": null
    },
    {
     "id": "t17",
     "category": "upcoming_tomorrow",
     "pred": {
-     "is_trigger": true,
-     "friend": "Daniel",
-     "birthday": "2026-12-14",
-     "days_late": 0
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -499,11 +499,11 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 667,
+    "ms": 1119,
     "usage": null
    },
    {
@@ -527,7 +527,7 @@
      "all": true
     },
     "error": null,
-    "ms": 750,
+    "ms": 1276,
     "usage": null
    },
    {
@@ -556,7 +556,7 @@
      "all": true
     },
     "error": null,
-    "ms": 1251,
+    "ms": 1007,
     "usage": null
    },
    {
@@ -583,7 +583,7 @@
      "all": true
     },
     "error": null,
-    "ms": 963,
+    "ms": 886,
     "usage": null
    },
    {
@@ -607,7 +607,7 @@
      "all": true
     },
     "error": null,
-    "ms": 779,
+    "ms": 838,
     "usage": null
    },
    {
@@ -636,17 +636,17 @@
      "all": true
     },
     "error": null,
-    "ms": 597,
+    "ms": 1238,
     "usage": null
    },
    {
     "id": "t23",
     "category": "spanish_upcoming",
     "pred": {
-     "is_trigger": true,
-     "friend": "Mathis",
-     "birthday": "2026-12-06",
-     "days_late": 7
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -658,11 +658,11 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 1265,
+    "ms": 1021,
     "usage": null
    },
    {
@@ -691,7 +691,7 @@
      "all": true
     },
     "error": null,
-    "ms": 858,
+    "ms": 955,
     "usage": null
    },
    {
@@ -721,7 +721,7 @@
      "all": true
     },
     "error": null,
-    "ms": 728,
+    "ms": 1180,
     "usage": null
    },
    {
@@ -745,7 +745,7 @@
      "all": true
     },
     "error": null,
-    "ms": 822,
+    "ms": 740,
     "usage": null
    },
    {
@@ -753,9 +753,9 @@
     "category": "hebrew_belated",
     "pred": {
      "is_trigger": true,
-     "friend": "דניאל",
-     "birthday": "2026-12-12",
-     "days_late": 1
+     "friend": "Daniel",
+     "birthday": "2026-12-11",
+     "days_late": 2
     },
     "gold": {
      "is_trigger": true,
@@ -769,12 +769,12 @@
     "score": {
      "is_trigger": true,
      "who": true,
-     "when": true,
-     "days_late": true,
-     "all": true
+     "when": false,
+     "days_late": false,
+     "all": false
     },
     "error": null,
-    "ms": 828,
+    "ms": 1074,
     "usage": null
    },
    {
@@ -804,7 +804,7 @@
      "all": true
     },
     "error": null,
-    "ms": 774,
+    "ms": 900,
     "usage": null
    },
    {
@@ -833,7 +833,7 @@
      "all": true
     },
     "error": null,
-    "ms": 844,
+    "ms": 1045,
     "usage": null
    },
    {
@@ -857,7 +857,7 @@
      "all": true
     },
     "error": null,
-    "ms": 847,
+    "ms": 793,
     "usage": null
    }
   ]
@@ -865,27 +865,27 @@
  "holdout": {
   "summary": {
    "is_trigger": {
-    "acc": 0.6,
+    "acc": 1.0,
     "n": 10
    },
    "who": {
-    "acc": 0.8,
+    "acc": 1.0,
     "n": 5
    },
    "when": {
-    "acc": 0.4,
+    "acc": 1.0,
     "n": 5
    },
    "days_late": {
-    "acc": 0.4,
+    "acc": 1.0,
     "n": 5
    },
    "all": {
-    "acc": 0.4,
+    "acc": 1.0,
     "n": 10
    },
-   "trigger_precision": 0.571,
-   "trigger_recall": 0.8
+   "trigger_precision": 1.0,
+   "trigger_recall": 1.0
   },
   "cases": [
    {
@@ -894,8 +894,8 @@
     "pred": {
      "is_trigger": true,
      "friend": "Daniel",
-     "birthday": "2026-12-10",
-     "days_late": 3
+     "birthday": "2026-12-09",
+     "days_late": 4
     },
     "gold": {
      "is_trigger": true,
@@ -909,22 +909,22 @@
     "score": {
      "is_trigger": true,
      "who": true,
-     "when": false,
-     "days_late": false,
-     "all": false
+     "when": true,
+     "days_late": true,
+     "all": true
     },
     "error": null,
-    "ms": 702,
+    "ms": 968,
     "usage": null
    },
    {
     "id": "h02",
     "category": "other_relation",
     "pred": {
-     "is_trigger": true,
-     "friend": "Mom",
-     "birthday": "2026-12-13",
-     "days_late": 0
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -934,21 +934,21 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 583,
+    "ms": 1759,
     "usage": null
    },
    {
     "id": "h03",
     "category": "emoji_mention",
     "pred": {
-     "is_trigger": false,
-     "friend": null,
-     "birthday": null,
-     "days_late": null
+     "is_trigger": true,
+     "friend": "Lior",
+     "birthday": "2026-12-13",
+     "days_late": 0
     },
     "gold": {
      "is_trigger": true,
@@ -961,24 +961,24 @@
      "days_late": 0
     },
     "score": {
-     "is_trigger": false,
-     "who": false,
-     "when": false,
-     "days_late": false,
-     "all": false
+     "is_trigger": true,
+     "who": true,
+     "when": true,
+     "days_late": true,
+     "all": true
     },
     "error": null,
-    "ms": 612,
+    "ms": 1156,
     "usage": null
    },
    {
     "id": "h04",
     "category": "noise_party",
     "pred": {
-     "is_trigger": true,
-     "friend": "Megan",
-     "birthday": "2026-11-16",
-     "days_late": 27
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -988,11 +988,11 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 1170,
+    "ms": 1174,
     "usage": null
    },
    {
@@ -1016,17 +1016,17 @@
      "all": true
     },
     "error": null,
-    "ms": 761,
+    "ms": 1197,
     "usage": null
    },
    {
     "id": "h06",
     "category": "user_own",
     "pred": {
-     "is_trigger": true,
-     "friend": "Bro",
-     "birthday": "2026-12-13",
-     "days_late": 0
+     "is_trigger": false,
+     "friend": null,
+     "birthday": null,
+     "days_late": null
     },
     "gold": {
      "is_trigger": false,
@@ -1036,11 +1036,11 @@
      "days_late": null
     },
     "score": {
-     "is_trigger": false,
-     "all": false
+     "is_trigger": true,
+     "all": true
     },
     "error": null,
-    "ms": 1201,
+    "ms": 1290,
     "usage": null
    },
    {
@@ -1069,7 +1069,7 @@
      "all": true
     },
     "error": null,
-    "ms": 776,
+    "ms": 1061,
     "usage": null
    },
    {
@@ -1077,9 +1077,9 @@
     "category": "russian_belated",
     "pred": {
      "is_trigger": true,
-     "friend": "Матис",
-     "birthday": "2026-12-11",
-     "days_late": 2
+     "friend": "Mathis",
+     "birthday": "2026-12-07",
+     "days_late": 6
     },
     "gold": {
      "is_trigger": true,
@@ -1093,12 +1093,12 @@
     "score": {
      "is_trigger": true,
      "who": true,
-     "when": false,
-     "days_late": false,
-     "all": false
+     "when": true,
+     "days_late": true,
+     "all": true
     },
     "error": null,
-    "ms": 979,
+    "ms": 1158,
     "usage": null
    },
    {
@@ -1122,7 +1122,7 @@
      "all": true
     },
     "error": null,
-    "ms": 750,
+    "ms": 817,
     "usage": null
    },
    {
@@ -1130,7 +1130,7 @@
     "category": "hebrew",
     "pred": {
      "is_trigger": true,
-     "friend": "מאיה",
+     "friend": "Maya",
      "birthday": "2026-12-13",
      "days_late": 0
     },
@@ -1152,7 +1152,7 @@
      "all": true
     },
     "error": null,
-    "ms": 631,
+    "ms": 960,
     "usage": null
    }
   ]

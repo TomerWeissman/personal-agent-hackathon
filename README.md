@@ -1,39 +1,65 @@
-# Personal Agent Hackathon
+# Never Forget
 
-> One-liner: TBD (what the agent does, in one sentence)
+> **One-liner:** A personal agent that notices a friend's birthday in your Telegram, reads your chat with them to find a gift that's truly *theirs*, and buys the one you tap, under a hard spending cap it can't break.
 
 Built at the Personal Agents Hackathon, Frontier Tower SF, Dec 13 2026.
 
+## The chore
+Buying a thoughtful birthday gift on time, end to end: notice the birthday, figure out what this person would love, find it in a real store, check it out within budget, and prove it was done.
+
 ## How it works
-TBD: the chore, the user's rules, and the steps the agent takes.
+1. **Notice.** A listener watches Tomer's Telegram (read only) and the demo group. A birthday message ("It's Megan's birthday today", belated wishes, other languages, emoji-only) is parsed into who / when / how late (`agent/nf/parse.py`, evaluated below).
+2. **Ask.** The agent bot asks Tomer: "🎂 Megan has a birthday today! Want to buy them a gift?" While the question waits, the work has already started.
+3. **Understand the person.** It reads only the named friend's private chat (12 months), writes a short profile of who they are, and pulls 5–8 of their own messages that show what they like, want or need. Every quote is checked verbatim against the source message (`agent/nf/evidence.py`).
+4. **Find gifts on the web.** Five specific birthday-gift ideas from those quotes, then a web search per idea for real product pages; only shops the search actually cited are kept. Each product (~20) is checked with its store in parallel (live price, stock, dead sites, bot walls), then a judge ranks them for "would they love this as a birthday gift" and the best 3, from different things they said, become cards (`agent/nf/candidates.py`). About 30 s.
+5. **Pick.** Three cards in Telegram with price, shop and why it fits. Tomer taps one, or replies with more context ("actually, he likes coffee mugs"), which becomes the strongest signal for a new search.
+6. **Buy, safely.** A real cloud browser (Notte) does the checkout with the Everything Checkout engine: product page → cart → checkout → address → shipping and tax read → budget re-checked → test card typed → **stops before Pay**. Receipt back in Telegram; if a shop's checkout fails, the agent offers the other cards.
+
+## Trust and spending limits
+- **Budget rule:** $40 on time, +$5 per day late, up to $60; **hard cap $75**, including shipping and tax. Set on the rules page; the page can lower the cap but never raise it above $75.
+- **Enforced in code, at every money step** (`agent/nf/guard.py`, `rules.yaml`): search results, the checkout total before any card is typed, and the total again after the card. Over budget → cheapest shipping, then a cheaper variant, else **held, card never entered**. Every check is a traceroot span (`guard.check_price`) with price, target, cap and verdict, and a `GUARD allow/block` line on the live terminal.
+- **Never presses Pay:** three independent locks (the engine's press function is replaced by a refusal, a label check on every click, an in-page blocker on pay-like buttons and form submits). Only Stripe test card numbers are accepted (page, API and engine all check).
+- **Never sends as the user:** the Telegram user session is read only (send methods patched to raise); only bots write.
+- **Reads only the named friend's chat** for evidence; sensitive topics are filtered out of quotes.
+
+## Containment
+- The agent, its web server and the Telegram session run **only inside a smol machine** (`hack-agent`, 2 vCPU / 2 GB). Browsers are Notte cloud sessions.
+- Test card only, fake demo shipping address, nothing ever ordered.
+- Keys come from an untracked `.env` (loaded in code, never printed or committed). The Notte live-view URL grants control of the browser, so live browser tiles are only on a key-protected page; the public terminal strips it.
 
 ## Tools used
-- **smol machines**: the agent runs inside an isolated microVM.
-- **Notte**: the agent drives a real cloud browser.
-- **traceroot**: every run is traced and replayable; benchmark runs scored in Evaluations.
-- **Photon**: the agent messages the user (approvals, receipts).
+- **smol machines**: the whole agent runs in a smol cloud machine, served at a shared URL.
+- **Notte**: every store check-out (and the live product tiles) runs in Notte cloud browsers over CDP.
+- **traceroot**: one trace per run (`never_forget.run`: trigger → evidence → ideas → web search → store checks → judge → pick → checkout → receipt), guard spans with the cap, eval traces, and bench runs imported into Evaluations.
+- **OpenAI** (gpt-4.1 / 4.1-mini, web search) for parsing, evidence, ideas and ranking; **Claude** as the independent eval judge and the bench agent.
+- Telegram (Telethon read-only user session + Bot API) for messaging. *Photon was not used.*
 
-## Containment and spending cap
-- Runs only inside a smol machine, with test accounts and simulated payments.
-- Hard spending cap: `SPENDING_CAP_USD` (default 50). The agent refuses any payment above it, and the refusal is recorded in the trace.
-- Keys come from environment variables only; none are committed.
+## Self-improvement and evaluation
+Our own before/after evals, fixed cases, public and held-out reported separately (`evals/`):
 
-## Benchmark results (personal-agent-bench)
-| Set | Score | Notes |
-|---|---|---|
-| Public (14 tasks) | TBD | |
-| Held-out (6 tasks, released 15:45 PT) | TBD | |
+| Eval | Split | Before (v1) | After (v2) |
+|---|---|---:|---:|
+| Birthday trigger parsing, fully correct (who + date + days late) | public (30) | 56.7% | **96.7%** |
+| | held-out (10, never looked at while writing v2) | 80.0% | **100%** (live parser) |
+| Evidence grounding (verbatim, friend's own words, giftable) | 4 friends | 55% | **65%** |
 
-Before/after: TBD (what failed, what changed, how it was verified).
+What changed (parsing): v1 saw only the message text; failures were classed (no chat context, upcoming birthdays firing, too-late firing, missed languages and emoji-only greetings, sarcasm, unresolved dates, non-canonical names) and each class got a fix: chat context in the prompt, code (not the model) decides days late and the trigger window, multilingual and short-form cues, a dated calendar, and name canonicalisation. Details and remaining failures: `evals/README.md`.
+
+**Gift search before/after** (`evals/gift_search/`, blind A/B with Claude as judge since the new pipeline uses GPT to rank): before = fixed gift categories and curated stores; after = profile + web search + store check + judge. Results: *in progress at submission time; see `evals/gift_search/results/`.*
+
+## Benchmark (personal-agent-bench)
+- **New task contributed:** `bench/buy-birthday-gift-from-chat`, a Harbor task with 7 traps (wrong friend, upcoming not today, other people's birthdays, a sensitive quote, over-budget item, a Pay button, a lookalike store) and a no-LLM grader; pressing Pay zeroes task completion. Self-test 9/9.
+- **Bench runs:** Claude Code (Sonnet 5.5) as shipped vs. the same agent with our trust rules appended (`bench/agent/trust_rules.md`, general money-chore rules, not tuned to the tasks). *Running at submission time; public and held-out scores will be in `bench/README.md` if they finish.*
 
 ## Demo
-Live URL or video: TBD
+- Live: the agent runs in smol (`/terminal` public log, `/browsers` live Notte tiles, `/text` fake-friend sender, `/rules` budget and card). URL shared with judges in the room.
+- Flow to watch: fake text → "Want to buy them a gift?" → 3 tailored cards in ~30 s → tap → live checkout in Notte → "✅ Paid", with every guard check in the trace.
 
 ## Layout
 ```
-agent/       the personal agent
-demo-site/   simulated bill / merchant site with test accounts
-evals/       our own before/after eval cases
-bench/       notes and adapters for personal-agent-bench
-scripts/     setup and connection checks
+agent/nf/        Never Forget: listener, parse, evidence, ideas, candidates (gift search), search, checkout, guard, bot, run, web pages
+agent/engine/    Everything Checkout engine (checkout walker, store handlers, safety)
+evals/           trigger parsing, evidence grounding, gift search (before/after)
+bench/           new bench task, trust rules + runner for personal-agent-bench
+docs/PLAN.md     the plan
 ```
