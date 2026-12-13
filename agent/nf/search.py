@@ -46,40 +46,43 @@ def _noop_emit(kind, **data):
     pass
 
 
-def load_stores() -> dict[str, list[dict]]:
-    """stores.yaml -> {category: [{name, search_url with {q}}]}; tolerant of a few shapes."""
+def _raw_categories() -> dict:
     try:
         data = yaml.safe_load(STORES_PATH.read_text()) or {}
     except Exception:
         return {}
     cats = data.get("categories", data)
+    return cats if isinstance(cats, dict) else {}
+
+
+def load_stores() -> dict[str, list[dict]]:
+    """stores.yaml -> {category: [{name, search_url with {q}, tested: [...], ship_est}]}."""
     out: dict[str, list[dict]] = {}
-    if isinstance(cats, dict):
-        for cat, v in cats.items():
-            items = v if isinstance(v, list) else (v.get("stores") if isinstance(v, dict) and "stores" in v else [v])
-            stores = []
-            for s in items or []:
-                if isinstance(s, dict) and (s.get("search_url") or s.get("search")):
-                    stores.append({"name": s.get("name") or s.get("store") or "store",
-                                   "search_url": s.get("search_url") or s.get("search")})
-            if stores:
-                out[str(cat)] = stores
-    return out
-
-
-def _stores_for(category: str) -> list[dict]:
-    st = load_stores()
-    curated = st.get(category, [])
-    seen, out = set(), []
-    for s in curated + [DEFAULT_STORE] + FALLBACK_STORES:
-        if s["name"] not in seen:
-            seen.add(s["name"]); out.append(s)
+    for cat, v in _raw_categories().items():
+        items = v if isinstance(v, list) else (v.get("stores") if isinstance(v, dict) and "stores" in v else [v])
+        stores = []
+        for s in items or []:
+            if isinstance(s, dict) and (s.get("search_url") or s.get("search")):
+                tested = [t for t in s.get("tested", []) or [] if isinstance(t, dict) and t.get("result", "pass") == "pass"]
+                ships = [float(t["total"]) - float(t["price"]) for t in tested if t.get("total") and t.get("price")]
+                stores.append({"name": s.get("name") or s.get("store") or "store",
+                               "search_url": s.get("search_url") or s.get("search"),
+                               "platform": s.get("platform", ""), "tested": tested,
+                               "ship_est": max(ships) if ships else 0.0, "curated": True})
+        if stores:
+            out[str(cat)] = stores
     return out
 
 
 def _search_url(store: dict, query: str) -> str:
     u = store["search_url"]
     return u.replace("{q}", quote_plus(query)).replace("{query}", quote_plus(query))
+
+
+def _origin(url: str) -> str:
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    return f"{u.scheme}://{u.netloc}"
 
 
 _IMG_JS = """(() => {
@@ -90,72 +93,207 @@ _IMG_JS = """(() => {
   return imgs.length ? imgs[0].src : '';
 })()"""
 
+# Shopify predictive search, fetched from inside the store page in the Notte browser (same origin, read only).
+_SUGGEST_JS = """(async () => {
+  const r = await fetch('/search/suggest.json?q=' + encodeURIComponent(%s) + '&resources[type]=product&resources[limit]=10');
+  if (!r.ok) return JSON.stringify({error: r.status});
+  const j = await r.json();
+  const ps = (((j || {}).resources || {}).results || {}).products || [];
+  return JSON.stringify(ps.map(p => ({title: p.title, price: parseFloat(p.price || p.price_min || '0'),
+    url: p.url, image: (p.image || (p.featured_image || {}).url || ''), available: p.available !== false})));
+})()"""
 
-def _pick(products: list[_Product], budget: Budget, base_url: str, query: str):
-    """Guard every candidate; prefer relevant items between 40% and 100% of the target, highest first."""
-    allowed = []
-    for p in products:
-        if not p.url or p.price is None or not p.relevant:
-            continue
-        v = check_price(p.price, budget, what="search_result")
-        if v.allowed:
-            p.url = urljoin(base_url, p.url)
-            allowed.append(p)
-    if not allowed:
+
+def _queries(idea_query: str) -> list[str]:
+    """Idea query, then shorter forms (category-level match is enough at a curated store)."""
+    words = [w for w in re.findall(r"[A-Za-z']+", idea_query.lower()) if len(w) > 2]
+    qs = [idea_query]
+    if len(words) >= 2:
+        qs.append(" ".join(words[-2:]))
+    if words:
+        qs.append(words[-1].rstrip("s") if words[-1].endswith("s") and len(words[-1]) > 4 else words[-1])
+    seen, out = set(), []
+    for q in qs:
+        if q and q.lower() not in seen:
+            seen.add(q.lower()); out.append(q)
+    return out
+
+
+import threading
+_taken_lock = threading.Lock()
+_taken: set[str] = set()   # product URLs already used by another idea in this search() call
+
+
+def _claim(url: str) -> bool:
+    with _taken_lock:
+        if url in _taken:
+            return False
+        _taken.add(url)
+        return True
+
+
+def _fits(price: float, ship_est: float, budget: Budget) -> bool:
+    """Item price passes the guard, and the estimated checkout total (item + this store's shipping) fits too."""
+    if not check_price(price, budget, what="search_result").allowed:
+        return False
+    return price + ship_est <= budget.target
+
+
+def _stems(text: str) -> set[str]:
+    return {w[:4] for w in re.findall(r"[a-z]+", (text or "").lower()) if len(w) > 2}
+
+
+def _shopify_search(s, store: dict, query: str, budget: Budget, emit) -> dict | None:
+    origin = _origin(store["search_url"])
+    want = _stems(query) - {"gift", "set", "pack", "for"}
+    for q in _queries(query):
+        with tracing.span("search.store", kind="tool", store=store["name"], query=q, method="shopify_suggest") as ssp:
+            try:
+                raw = s.evaluate_js(_SUGGEST_JS % json.dumps(q))
+                items = json.loads(raw) if isinstance(raw, str) else []
+                if isinstance(items, dict):
+                    raise RuntimeError(f"suggest http {items.get('error')}")
+            except Exception as ex:
+                ssp.output({"error": f"{type(ex).__name__}: {str(ex)[:200]}"})
+                return None
+            cands = [it for it in items if it.get("available") and it.get("price") and it.get("url")]
+            # loose relevance: the title shares at least one word stem with the idea query (Shopify search is fuzzy)
+            cands = [it for it in cands if not want or (_stems(it["title"]) & want)]
+            ok = [it for it in cands if _fits(float(it["price"]), store["ship_est"], budget)]
+            # prefer the priciest item that still fits (nicer gift), else nothing
+            best = None
+            for it in sorted(ok, key=lambda it: -float(it["price"])):
+                if _claim(urljoin(origin, it["url"].split("?")[0])):
+                    best = it
+                    break
+            ssp.output({"n": len(items), "n_fit": len(ok), "best": best})
+        if best:
+            img = best.get("image") or ""
+            if img.startswith("//"):
+                img = "https:" + img
+            return {"title": best["title"], "price": float(best["price"]), "url": urljoin(origin, best["url"].split("?")[0]),
+                    "image": img, "how": f"search '{q}'"}
+        emit("log", msg=f"{store['name']}: nothing in budget for '{q}'")
+    return None
+
+
+def _scrape_search(s, store: dict, query: str, budget: Budget, emit) -> dict | None:
+    url = _search_url(store, query)
+    with tracing.span("search.store", kind="tool", store=store["name"], url=url, query=query, method="notte_scrape") as ssp:
+        try:
+            s.execute(type="goto", url=url)
+            r = s.scrape(response_format=_Results, instructions=(
+                f"Extract up to 8 product search results in page order. For each: title, numeric price in USD "
+                f"(lowest listed price, null if none), the product page URL, and relevant=true only if it is a "
+                f"physical giftable product that matches '{query}' (false for food, refills, ads, accessories "
+                f"for something else)."))
+            data = getattr(r, "data", None) or r
+            products = list(getattr(data, "products", []) or [])
+        except Exception as ex:
+            ssp.output({"error": f"{type(ex).__name__}: {str(ex)[:200]}"})
+            emit("log", level="warn", msg=f"{store['name']} failed for '{query}': {type(ex).__name__}")
+            return None
+        ok = [p for p in products if p.url and p.price is not None and p.relevant
+              and check_price(p.price, budget, what="search_result").allowed]
+        good = [p for p in ok if p.price >= 0.4 * budget.target]
+        best = max(good, key=lambda p: p.price) if good else (ok[0] if ok else None)
+        ssp.output({"n_products": len(products), "best": best.model_dump() if best else None})
+    if not best:
         return None
-    good = [p for p in allowed if p.price >= 0.4 * budget.target]
-    pool = good or allowed
-    return max(pool, key=lambda p: p.price) if good else pool[0]
+    image = ""
+    try:
+        s.execute(type="goto", url=urljoin(url, best.url))
+        image = str(s.evaluate_js(_IMG_JS) or "").strip().strip('"')
+        image = "" if image in ("null", "undefined") else image
+    except Exception:
+        pass
+    return {"title": best.title, "price": float(best.price), "url": urljoin(url, best.url), "image": image,
+            "how": f"scrape '{query}'"}
+
+
+def _pretested(stores: list[dict], budget: Budget) -> tuple[dict, dict] | None:
+    """Category's pre-tested products (checkout verified end to end) whose known total fits the budget."""
+    fits = []
+    for st in stores:
+        for t in st["tested"]:
+            price, total = float(t.get("price") or 0), float(t.get("total") or t.get("price") or 0)
+            if price and total <= budget.target and check_price(price, budget, what="pretested").allowed:
+                fits.append((total, st, t))
+    if not fits:
+        return None
+    for total, st, t in sorted(fits, key=lambda x: -x[0]):
+        if _claim(t["url"]):
+            break
+    else:
+        return None
+    return st, {"title": t["product"], "price": float(t["price"]), "url": t["url"], "image": "", "how": "pre-tested"}
+
+
+def _make(store: dict, hit: dict, ev: Evidence, sid: str | None, tested: bool) -> Option:
+    o = Option(title=hit["title"], price=hit["price"], currency="USD", store=store["name"], url=hit["url"],
+               image=hit.get("image", ""), evidence=ev, notte_session_id=sid)
+    o.checkout_tested = tested      # extra attribute (not in the contract): True = store passed checkout pre-test
+    return o
 
 
 def _one(idea: dict, budget: Budget, emit) -> Option | None:
     from notte_sdk import NotteClient
     ev = idea["evidence"] if isinstance(idea["evidence"], Evidence) else Evidence.from_dict(idea["evidence"])
     query, cat = idea["query"], idea.get("category", "other")
+    curated = load_stores().get(cat, [])
     with tracing.span("search.idea", kind="tool", query=query, category=cat, max_price=budget.target,
-                      evidence=ev.quote) as sp:
+                      evidence=ev.quote, curated=[c["name"] for c in curated]) as sp:
         s = NotteClient().Session(max_duration_minutes=SESSION_MINUTES, idle_timeout_minutes=3)
         t0 = time.time()
         s.start()
         try:
             viewer = getattr(getattr(s, "response", None), "viewer_url", None)
             emit("browser", session_id=s.session_id, viewer_url=viewer, query=query)
-            for store in _stores_for(cat):
-                url = _search_url(store, query)
-                emit("log", msg=f"Searching {store['name']} for '{query}' (max ${budget.target:.0f})")
-                with tracing.span("search.store", kind="tool", store=store["name"], url=url, query=query) as ssp:
-                    try:
-                        s.execute(type="goto", url=url)
-                        r = s.scrape(response_format=_Results, instructions=(
-                            f"Extract up to 8 product search results in page order. For each: title, numeric price in USD "
-                            f"(lowest listed price, null if none), the product page URL, and relevant=true only if it is a "
-                            f"physical giftable product that matches '{query}' (false for food, refills, ads, accessories "
-                            f"for something else)."))
-                        data = getattr(r, "data", None) or r
-                        products = list(getattr(data, "products", []) or [])
-                    except Exception as ex:
-                        ssp.output({"error": f"{type(ex).__name__}: {str(ex)[:200]}"})
-                        emit("log", level="warn", msg=f"{store['name']} failed for '{query}': {type(ex).__name__}")
-                        continue
-                    best = _pick(products, budget, url, query)
-                    ssp.output({"n_products": len(products), "best": best.model_dump() if best else None})
-                if not best:
-                    emit("log", msg=f"No in-budget match at {store['name']} for '{query}'")
-                    continue
-                image = ""
+            # 1) curated stores: live search (category-level match is enough)
+            for store in curated:
+                emit("log", msg=f"Searching {store['name']} for '{query}' (max ${budget.target:.0f} incl. ~${store['ship_est']:.0f} shipping)")
                 try:
-                    s.execute(type="goto", url=best.url)
-                    image = str(s.evaluate_js(_IMG_JS) or "").strip().strip('"')
-                    if image in ("null", "undefined"):
-                        image = ""
+                    s.execute(type="goto", url=_search_url(store, query))
+                except Exception as ex:
+                    emit("log", level="warn", msg=f"{store['name']} did not load: {type(ex).__name__}")
+                    continue
+                hit = _shopify_search(s, store, query, budget, emit) if store.get("platform", "shopify") == "shopify" else None
+                if hit is None and store.get("platform") != "shopify":
+                    hit = _scrape_search(s, store, query, budget, emit)
+                if hit:
+                    if not hit.get("image"):
+                        try:
+                            s.execute(type="goto", url=hit["url"])
+                            img = str(s.evaluate_js(_IMG_JS) or "").strip().strip('"')
+                            hit["image"] = "" if img in ("null", "undefined") else img
+                        except Exception:
+                            pass
+                    opt = _make(store, hit, ev, s.session_id, True)
+                    emit("log", msg=f"Found {opt.title[:60]} ${opt.price:.2f} at {opt.store} ({time.time()-t0:.0f}s)")
+                    sp.output({"tier": "curated_search", **hit, "store": store["name"]})
+                    return opt
+            # 2) pre-tested products of this category (checkout verified)
+            pt = _pretested(curated, budget)
+            if pt:
+                store, hit = pt
+                try:
+                    s.execute(type="goto", url=hit["url"])
+                    img = str(s.evaluate_js(_IMG_JS) or "").strip().strip('"')
+                    hit["image"] = "" if img in ("null", "undefined") else img
                 except Exception:
                     pass
-                opt = Option(title=best.title, price=float(best.price), currency=best.currency or "USD",
-                             store=store["name"], url=best.url, image=image, evidence=ev,
-                             notte_session_id=s.session_id)
-                emit("log", msg=f"Found {opt.title[:60]} ${opt.price:.2f} at {opt.store} ({time.time()-t0:.0f}s)")
-                sp.output({"title": opt.title, "price": opt.price, "store": opt.store, "url": opt.url, "image": bool(image)})
+                opt = _make(store, hit, ev, s.session_id, True)
+                emit("log", msg=f"Using pre-tested {opt.title[:60]} ${opt.price:.2f} at {opt.store}")
+                sp.output({"tier": "pretested", **hit, "store": store["name"]})
                 return opt
+            # 3) open web fallback (checkout not pre-tested; run.py should prefer other options)
+            for store in [DEFAULT_STORE] + FALLBACK_STORES:
+                emit("log", msg=f"No curated match for '{query}'; trying {store['name']} (checkout not pre-tested)")
+                hit = _scrape_search(s, store, query, budget, emit)
+                if hit:
+                    opt = _make(store, hit, ev, s.session_id, False)
+                    sp.output({"tier": "web_fallback", **hit, "store": store["name"]})
+                    return opt
             sp.output(None)
             return None
         finally:
@@ -170,6 +308,8 @@ def search(ideas: list[dict], budget: Budget, emit=None) -> list[Option]:
     ideas = list(ideas)[:MAX_SESSIONS]
     with tracing.span("search.run", kind="tool", n_ideas=len(ideas), target=budget.target, cap=budget.cap) as sp:
         results: list[Option | None] = [None] * len(ideas)
+        with _taken_lock:
+            _taken.clear()
         with ThreadPoolExecutor(max_workers=MAX_SESSIONS) as ex:
             futs = [tracing.submit(ex, _one, idea, budget, emit) for idea in ideas]
             for i, f in enumerate(futs):
@@ -180,6 +320,8 @@ def search(ideas: list[dict], budget: Budget, emit=None) -> list[Option]:
         opts = [o for o in results if o is not None]
         # final guard pass (belt and braces): nothing over budget leaves this module
         opts = [o for o in opts if check_price(o.price, budget, what="option_final").allowed]
+        # checkout-tested stores first (stable), so run.py's default pick lands on a store checkout can finish
+        opts.sort(key=lambda o: not getattr(o, "checkout_tested", False))
         sp.output([{"title": o.title, "price": o.price, "store": o.store} for o in opts])
         return opts
 
@@ -202,5 +344,5 @@ if __name__ == "__main__":
         opts = search(ids, b, _emit)
     print("\n=== OPTIONS ===")
     for o in opts:
-        print(json.dumps(asdict(o), ensure_ascii=False))
+        print(json.dumps({**asdict(o), "checkout_tested": getattr(o, "checkout_tested", None)}, ensure_ascii=False))
     tracing.shutdown()

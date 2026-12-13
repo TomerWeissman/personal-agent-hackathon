@@ -20,6 +20,8 @@ from nf.events import emit
 BATCH_WINDOW = 1.5   # seconds to collect messages before one screen call
 DEDUPE_MIN = 10
 ACTIVE = None        # the running Listener in this process (used by nf.evidence)
+if __name__ == "__main__":  # run as `python -m nf.listener`: make nf.evidence find this module (and ACTIVE)
+    sys.modules.setdefault("nf.listener", sys.modules[__name__])
 
 
 def _bot_id(token: str) -> int | None:
