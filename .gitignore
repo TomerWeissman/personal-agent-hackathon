@@ -7,3 +7,7 @@ traces/
 __pycache__/
 *.pyc
 .DS_Store
+*.session
+*.session-journal
+.env
+__pycache__/
