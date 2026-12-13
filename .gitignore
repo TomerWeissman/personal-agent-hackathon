@@ -12,7 +12,3 @@ __pycache__/
 .env
 __pycache__/
 agent/checkout/
-# engine internal ops docs: held back until Tomer OKs publishing
-agent/engine/HANDOFF.md
-agent/engine/PLAN.md
-agent/engine/docs/PRD-*.md
